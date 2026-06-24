@@ -1,0 +1,38 @@
+[
+  {
+    "userId": "u-cust1",
+    "token": "d4fbf045ea84e7e5dc6c7a4fc5c7570e105488d78dc0a2f408f80ac88d404dfa",
+    "refreshToken": "e6c943d9d09646dfcea9f2736b6e0e85202749c51890811d919445cb84ed6d28",
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8655",
+    "isValid": true,
+    "expiresAt": "2026-06-23T11:29:02.071Z",
+    "id": "3385e8e2-367e-43cc-97ec-efd24f2348fe",
+    "createdAt": "2026-06-22T11:29:02.071Z",
+    "updatedAt": "2026-06-22T11:29:02.071Z"
+  },
+  {
+    "userId": "u-cust1",
+    "token": "6b7411c25a65adbdc80ae86afeba737620fe8dbd56043bd87da11e83067b9ab8",
+    "refreshToken": "13e931a569b6227399fbac186c3f8ec7270f3cfd88ff372372d11f1533279ce4",
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0",
+    "isValid": true,
+    "expiresAt": "2026-06-23T11:30:17.078Z",
+    "id": "442c4d77-b245-4d5a-bdb5-941fa4cf745e",
+    "createdAt": "2026-06-22T11:30:17.081Z",
+    "updatedAt": "2026-06-22T11:30:17.081Z"
+  },
+  {
+    "userId": "u-cust1",
+    "token": "88185b5b18f59b30abfe6937381ed08c8091599328e6665d01f7a066fcbe94a4",
+    "refreshToken": "edc5c700f9007047a668380693b751880a881fadbbf30efda6b38381c3771182",
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0",
+    "isValid": true,
+    "expiresAt": "2026-06-25T03:19:34.591Z",
+    "id": "ab79a32e-154f-4cfc-a6a5-187e59d077cc",
+    "createdAt": "2026-06-24T03:19:34.594Z",
+    "updatedAt": "2026-06-24T03:19:34.594Z"
+  }
+]

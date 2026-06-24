@@ -1,0 +1,47 @@
+[
+  {
+    "actorId": "system",
+    "actorType": "system",
+    "action": "login",
+    "resource": "User",
+    "resourceId": "u-cust1",
+    "details": {},
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8655",
+    "severity": "low",
+    "timestamp": "2026-06-22T11:29:02.072Z",
+    "id": "a3012949-bcde-4f37-a76c-d4ce602a771b",
+    "createdAt": "2026-06-22T11:29:02.072Z",
+    "updatedAt": "2026-06-22T11:29:02.072Z"
+  },
+  {
+    "actorId": "system",
+    "actorType": "system",
+    "action": "login",
+    "resource": "User",
+    "resourceId": "u-cust1",
+    "details": {},
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0",
+    "severity": "low",
+    "timestamp": "2026-06-22T11:30:17.082Z",
+    "id": "ff725f9a-ed21-44cd-aa02-9c16390ee950",
+    "createdAt": "2026-06-22T11:30:17.082Z",
+    "updatedAt": "2026-06-22T11:30:17.082Z"
+  },
+  {
+    "actorId": "system",
+    "actorType": "system",
+    "action": "login",
+    "resource": "User",
+    "resourceId": "u-cust1",
+    "details": {},
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0",
+    "severity": "low",
+    "timestamp": "2026-06-24T03:19:34.595Z",
+    "id": "72d78ad2-df6c-45e6-b963-457ee783eb97",
+    "createdAt": "2026-06-24T03:19:34.598Z",
+    "updatedAt": "2026-06-24T03:19:34.598Z"
+  }
+]
