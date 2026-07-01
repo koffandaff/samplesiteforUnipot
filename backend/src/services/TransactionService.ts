@@ -27,7 +27,10 @@ export class TransactionService {
       throw new AppError('Source account is not active', 400, 'ACCOUNT_NOT_ACTIVE');
     }
 
-    const toAccount = AccountRepository.findById(data.toAccount);
+    let toAccount = AccountRepository.findById(data.toAccount);
+    if (!toAccount) {
+      toAccount = AccountRepository.findByAccountNumber(data.toAccount);
+    }
     if (!toAccount) {
       throw new AppError('Destination account not found', 404, 'ACCOUNT_NOT_FOUND');
     }
@@ -50,7 +53,7 @@ export class TransactionService {
     const transaction = TransactionRepository.create({
       transactionId: generateUUID(),
       fromAccount: data.fromAccount,
-      toAccount: data.toAccount,
+      toAccount: toAccount.id,
       amount: data.amount,
       currency: 'INR',
       type: 'transfer',
@@ -66,13 +69,13 @@ export class TransactionService {
       processedAt: new Date().toISOString(),
     });
 
-    AccountRepository.updateBalance(data.fromAccount, -totalAmount);
-    AccountRepository.updateBalance(data.toAccount, data.amount);
+    AccountRepository.updateBalance(data.fromAccount, fromAccount.balance - totalAmount);
+    AccountRepository.updateBalance(toAccount.id, toAccount.balance + data.amount);
 
     eventEmitter.emit(EventConstants.TRANSFER_COMPLETED, {
       transactionId: transaction.transactionId,
       fromAccount: data.fromAccount,
-      toAccount: data.toAccount,
+      toAccount: toAccount.id,
       amount: data.amount,
     });
 
@@ -87,20 +90,14 @@ export class TransactionService {
     return transaction;
   }
 
-  async getTransactions(userId: string, page: number = 1, limit: number = 10) {
+  async getTransactions(userId: string) {
     const userAccounts = AccountRepository.findByUserId(userId);
     const accountIds = userAccounts.map((a) => a.id);
-
-    const allTransactions = TransactionRepository.findAll();
-    const userTransactions = allTransactions.filter((t) =>
+    const userTransactions = TransactionRepository.findAll().filter((t) =>
       accountIds.includes(t.fromAccount) || accountIds.includes(t.toAccount)
     );
     userTransactions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const total = userTransactions.length;
-    const start = (page - 1) * limit;
-    const paged = userTransactions.slice(start, start + limit);
-
-    return { items: paged, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return userTransactions;
   }
 
   async getTransactionById(id: string, userId: string) {
@@ -111,12 +108,8 @@ export class TransactionService {
 
     const userAccounts = AccountRepository.findByUserId(userId);
     const accountIds = userAccounts.map((a) => a.id);
-
-    const fromId = transaction.fromAccount;
-    const toId = transaction.toAccount;
-
-    if (!accountIds.includes(fromId) && !accountIds.includes(toId)) {
-      throw new AppError('Access denied', 403, 'ACCESS_DENIED');
+    if (!accountIds.includes(transaction.fromAccount) && !accountIds.includes(transaction.toAccount)) {
+      throw new AppError('Transaction not found', 404, 'TRANSACTION_NOT_FOUND');
     }
 
     return transaction;
@@ -184,10 +177,10 @@ export class TransactionService {
       throw new AppError('Transaction is not scheduled', 400, 'NOT_SCHEDULED');
     }
 
-    const fromId = transaction.fromAccount;
-    const fromAccount = AccountRepository.findById(fromId);
-    if (!fromAccount || fromAccount.userId !== userId) {
-      throw new AppError('Access denied', 403, 'ACCESS_DENIED');
+    const userAccounts = AccountRepository.findByUserId(userId);
+    const accountIds = userAccounts.map((a) => a.id);
+    if (!accountIds.includes(transaction.fromAccount)) {
+      throw new AppError('Transaction not found', 404, 'TRANSACTION_NOT_FOUND');
     }
 
     TransactionRepository.update(id, { status: 'failed', failedReason: 'Cancelled by user' });
@@ -258,8 +251,8 @@ export class TransactionService {
           continue;
         }
 
-        AccountRepository.updateBalance(fromAcc.id, -tx.totalAmount);
-        AccountRepository.updateBalance(toAcc.id, tx.amount);
+        AccountRepository.updateBalance(fromAcc.id, fromAcc.balance - tx.totalAmount);
+        AccountRepository.updateBalance(toAcc.id, toAcc.balance + tx.amount);
 
         TransactionRepository.update(tx.id, {
           status: 'completed',

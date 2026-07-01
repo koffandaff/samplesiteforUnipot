@@ -35,4 +35,7 @@ export const accountService = {
 
   downloadStatementPdf: (id: string) =>
     get<Blob>(`/accounts/${id}/statement/pdf`, { responseType: 'blob' } as unknown as Record<string, unknown>),
+
+  deposit: (id: string, amount: number) =>
+    post<ApiResponse<Account>>(`/accounts/${id}/deposit`, { amount }),
 };

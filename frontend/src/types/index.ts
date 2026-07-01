@@ -120,8 +120,8 @@ export interface RegisterPayload {
 }
 
 export interface TransferPayload {
-  fromAccountId: string;
-  toAccountNumber: string;
+  fromAccount: string;
+  toAccount: string;
   amount: number;
   description?: string;
 }

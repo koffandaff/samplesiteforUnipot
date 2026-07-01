@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useParams, Link } from 'react-router-dom';
 import {
@@ -7,6 +7,9 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
+import { accountService } from '@/services/account.service';
+import { transactionService } from '@/services/transaction.service';
 import type { Account, Transaction } from '@/types';
 
 const containerVariants = {
@@ -19,22 +22,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockAccount: Account = {
-  id: 'a1', accountNumber: '1234567890', userId: 'u1',
-  type: 'current', balance: 45250.80, currency: 'USD',
-  status: 'active', ifscCode: 'NOVA0001234', branchCode: 'BR001',
-};
 
-const mockTransactions: Transaction[] = [
-  { id: 't1', transactionId: 'T001', fromAccount: '1234567890', toAccount: '****5678', amount: 2500, currency: 'USD', type: 'deposit', status: 'completed', description: 'Salary Deposit', category: 'income', referenceNumber: 'NVBK-2024-000001', isScheduled: false, createdAt: '2024-11-01T09:00:00Z' },
-  { id: 't2', transactionId: 'T002', fromAccount: '1234567890', toAccount: '****9012', amount: 450, currency: 'USD', type: 'payment', status: 'completed', description: 'Amazon Purchase', category: 'shopping', referenceNumber: 'NVBK-2024-000002', isScheduled: false, createdAt: '2024-10-30T14:30:00Z' },
-  { id: 't3', transactionId: 'T003', fromAccount: '1234567890', toAccount: '****3456', amount: 1200, currency: 'USD', type: 'withdrawal', status: 'pending', description: 'ATM Withdrawal', category: 'cash', referenceNumber: 'NVBK-2024-000003', isScheduled: false, createdAt: '2024-10-28T10:15:00Z' },
-  { id: 't4', transactionId: 'T004', fromAccount: '1234567890', toAccount: '****7890', amount: 89.99, currency: 'USD', type: 'payment', status: 'completed', description: 'Netflix Subscription', category: 'entertainment', referenceNumber: 'NVBK-2024-000004', isScheduled: false, createdAt: '2024-10-25T08:00:00Z' },
-  { id: 't5', transactionId: 'T005', fromAccount: '1234567890', toAccount: '****1111', amount: 500, currency: 'USD', type: 'transfer', status: 'completed', description: 'Transfer to Savings', category: 'transfer', referenceNumber: 'NVBK-2024-000005', isScheduled: false, createdAt: '2024-10-20T16:45:00Z' },
-  { id: 't6', transactionId: 'T006', fromAccount: '1234567890', toAccount: '****2222', amount: 75.50, currency: 'USD', type: 'payment', status: 'completed', description: 'Uber Ride', category: 'travel', referenceNumber: 'NVBK-2024-000006', isScheduled: false, createdAt: '2024-10-18T22:10:00Z' },
-  { id: 't7', transactionId: 'T007', fromAccount: '1234567890', toAccount: '****3333', amount: 200, currency: 'USD', type: 'payment', status: 'failed', description: 'Gym Membership', category: 'fitness', referenceNumber: 'NVBK-2024-000007', isScheduled: false, createdAt: '2024-10-15T07:30:00Z' },
-  { id: 't8', transactionId: 'T008', fromAccount: '1234567890', toAccount: '****4444', amount: 1500, currency: 'USD', type: 'transfer', status: 'completed', description: 'Rent Payment', category: 'housing', referenceNumber: 'NVBK-2024-000008', isScheduled: false, createdAt: '2024-10-01T12:00:00Z' },
-];
 
 const statusColors: Record<string, string> = {
   completed: 'bg-success-50 text-success-600 border-success-200',
@@ -60,21 +48,88 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function AccountDetailPage() {
-  useParams<{ id: string }>();
-  const [account] = useState<Account>(mockAccount);
-  const [transactions] = useState<Transaction[]>(mockTransactions);
-  const [isFrozen, setIsFrozen] = useState(account.status === 'frozen');
+  const { id } = useParams<{ id: string }>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isFrozen, setIsFrozen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
-  const Icon = account.type === 'savings' ? PiggyBank : Wallet;
+  useEffect(() => {
+    if (!id) { setError(true); setLoading(false); return; }
+    const fetchData = async () => {
+      try {
+        const [accRes, txnRes] = await Promise.all([
+          accountService.getAccount(id),
+          transactionService.getTransactions({ accountId: id }),
+        ]);
+        if (accRes.data) {
+          setAccount(accRes.data);
+          setIsFrozen(accRes.data.status === 'frozen');
+        } else {
+          setError(true);
+        }
+        if (txnRes.data) setTransactions(txnRes.data);
+      } catch {
+        setError(true);
+        toast.error('Failed to load account details');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [id]);
 
-  const handleFreezeToggle = () => {
+  const handleFreezeToggle = async () => {
+    if (!account) return;
     setActionLoading(true);
-    setTimeout(() => {
-      setIsFrozen(!isFrozen);
+    try {
+      if (isFrozen) {
+        await accountService.unfreezeAccount(account.id);
+        setIsFrozen(false);
+        toast.success('Account unfrozen');
+      } else {
+        await accountService.freezeAccount(account.id);
+        setIsFrozen(true);
+        toast.success('Account frozen');
+      }
+    } catch {
+      toast.error('Failed to update account status');
+    } finally {
       setActionLoading(false);
-    }, 1000);
+    }
   };
+
+  if (loading) {
+    return (
+      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (error || !account) {
+    return (
+      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
+        <Link to="/dashboard/accounts" className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text transition-colors mb-4">
+          <ArrowLeft className="w-4 h-4" /> Back to Accounts
+        </Link>
+        <motion.div variants={itemVariants} className="card-base p-12 text-center">
+          <AlertTriangle className="w-12 h-12 text-danger-500 mx-auto mb-3" />
+          <h3 className="text-base font-semibold text-text mb-1">Account Not Found</h3>
+          <p className="text-sm text-text-muted mb-4">The account you're looking for doesn't exist or has been removed.</p>
+          <Link to="/dashboard/accounts" className="btn-primary inline-flex items-center gap-2">
+            <ArrowLeft className="w-4 h-4" /> View All Accounts
+          </Link>
+        </motion.div>
+      </motion.div>
+    );
+  }
+
+  const Icon = account.type === 'savings' ? PiggyBank : Wallet;
 
   return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -151,9 +206,10 @@ export default function AccountDetailPage() {
               {transactions.map((txn) => (
                 <tr key={txn.id} className="border-b border-surface-border last:border-0 hover:bg-surface/50 transition-colors">
                   <td className="py-3 px-2 text-text whitespace-nowrap">{format(new Date(txn.createdAt), 'dd MMM yyyy')}</td>
-                  <td className="py-3 px-2">
-                    <p className="font-medium text-text">{txn.description}</p>
-                    <p className="text-xs text-text-muted">{txn.category}</p>
+                    <td className="py-3 px-2">
+                      {/* VULNERABILITY: XSS - renders unsanitized user input */}
+                      <p className="font-medium text-text" dangerouslySetInnerHTML={{ __html: txn.description }} />
+                      <p className="text-xs text-text-muted">{txn.category}</p>
                   </td>
                   <td className="py-3 px-2 text-xs font-mono text-text-secondary">{txn.referenceNumber}</td>
                   <td className="py-3 px-2">

@@ -36,6 +36,17 @@ export class AccountController {
     }
   }
 
+  async updateAccount(req: RequestWithUser, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const account = await AccountService.updateAccount(id, updates);
+      success(res, account, 'Account updated');
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getAccountByNumber(req: RequestWithUser, res: Response, next: NextFunction): Promise<void> {
     try {
       const { accountNumber } = req.params;
@@ -72,6 +83,17 @@ export class AccountController {
       const { startDate, endDate } = req.query as { startDate?: string; endDate?: string };
       const statement = await AccountService.getAccountStatement(id, req.user!.userId, startDate, endDate);
       success(res, statement);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async deposit(req: RequestWithUser, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { id } = req.params;
+      const { amount } = req.body;
+      const account = await AccountService.deposit(id, req.user!.userId, amount, req);
+      success(res, account, 'Deposit successful');
     } catch (err) {
       next(err);
     }

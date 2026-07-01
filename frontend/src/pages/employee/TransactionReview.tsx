@@ -240,7 +240,8 @@ export default function TransactionReview() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-text-muted">Description</span>
-                        <span className="text-xs text-text">{txn.description}</span>
+                        {/* VULNERABILITY: XSS - renders unsanitized user input */}
+                        <span className="text-xs text-text" dangerouslySetInnerHTML={{ __html: txn.description }} />
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-text-muted">Category</span>

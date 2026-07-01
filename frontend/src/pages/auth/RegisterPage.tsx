@@ -86,8 +86,7 @@ export default function RegisterPage() {
         phone: data.phone,
         password: data.password,
       });
-      toast.success('Account created successfully!');
-      navigate(ROUTES.AUTH.LOGIN, { replace: true });
+      navigate(ROUTES.DASHBOARD.HOME, { replace: true });
     } catch {
       toast.error('Registration failed. Please try again.');
     } finally {

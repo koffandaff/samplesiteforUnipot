@@ -1,17 +1,23 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Eye, EyeOff, TrendingUp, TrendingDown, Wallet, ArrowUpRight,
   Send, Receipt, UserPlus, CreditCard, Bell,
-  ArrowRight, Target,
+  ArrowRight, Target, Settings as SettingsIcon,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format, formatDistanceToNow } from 'date-fns';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import type { Transaction, Card, Notification as NotificationType } from '@/types';
+import type { Account, Transaction, Card, Notification as NotificationType } from '@/types';
+import toast from 'react-hot-toast';
+import { accountService } from '@/services/account.service';
+import { transactionService } from '@/services/transaction.service';
+import { cardService } from '@/services/card.service';
+import { notificationService } from '@/services/notification.service';
+import { useAuthStore } from '@/store/authStore';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -26,90 +32,10 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockKpis = [
-  { label: 'Total Balance', value: 84750.42, change: 12.5, changeType: 'increase', icon: Wallet },
-  { label: 'Monthly Income', value: 12500.00, change: 8.2, changeType: 'increase', icon: TrendingUp },
-  { label: 'Monthly Expenses', value: 8340.00, change: 3.1, changeType: 'decrease', icon: TrendingDown },
-  { label: 'Savings Goal', value: 68, change: 5, changeType: 'increase', icon: Target },
-];
 
-const mockSpendingData = [
-  { month: 'Jan', spending: 4200 }, { month: 'Feb', spending: 3800 },
-  { month: 'Mar', spending: 5100 }, { month: 'Apr', spending: 4600 },
-  { month: 'May', spending: 5400 }, { month: 'Jun', spending: 4900 },
-  { month: 'Jul', spending: 5200 }, { month: 'Aug', spending: 4700 },
-  { month: 'Sep', spending: 4300 }, { month: 'Oct', spending: 5600 },
-  { month: 'Nov', spending: 5000 }, { month: 'Dec', spending: 5300 },
-];
-
-const mockTransactions: Transaction[] = [
-  {
-    id: '1', transactionId: 'TXN001', fromAccount: '****1234', toAccount: '****5678',
-    amount: 2500, currency: 'USD', type: 'transfer', status: 'completed',
-    description: 'Salary Deposit', category: 'income', referenceNumber: 'REF001',
-    isScheduled: false, createdAt: new Date().toISOString(),
-  },
-  {
-    id: '2', transactionId: 'TXN002', fromAccount: '****1234', toAccount: '****9012',
-    amount: 450, currency: 'USD', type: 'payment', status: 'completed',
-    description: 'Amazon Purchase', category: 'shopping', referenceNumber: 'REF002',
-    isScheduled: false, createdAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: '3', transactionId: 'TXN003', fromAccount: '****5678', toAccount: '****1234',
-    amount: 1200, currency: 'USD', type: 'withdrawal', status: 'pending',
-    description: 'ATM Withdrawal', category: 'cash', referenceNumber: 'REF003',
-    isScheduled: false, createdAt: new Date(Date.now() - 172800000).toISOString(),
-  },
-  {
-    id: '4', transactionId: 'TXN004', fromAccount: '****1234', toAccount: '****3456',
-    amount: 89.99, currency: 'USD', type: 'payment', status: 'completed',
-    description: 'Netflix Subscription', category: 'entertainment', referenceNumber: 'REF004',
-    isScheduled: false, createdAt: new Date(Date.now() - 259200000).toISOString(),
-  },
-  {
-    id: '5', transactionId: 'TXN005', fromAccount: '****7890', toAccount: '****1234',
-    amount: 5000, currency: 'USD', type: 'refund', status: 'completed',
-    description: 'Tax Refund', category: 'refund', referenceNumber: 'REF005',
-    isScheduled: false, createdAt: new Date(Date.now() - 345600000).toISOString(),
-  },
-];
-
-const mockCards: Card[] = [
-  {
-    id: '1', cardNumber: '4532015112345678', cardholderName: 'John Doe',
-    userId: 'u1', accountId: 'a1', type: 'debit', network: 'Visa',
-    expiryMonth: 12, expiryYear: 2026, status: 'active', isVirtual: false,
-    dailyLimit: 3000, monthlyLimit: 10000, spentToday: 450,
-  },
-  {
-    id: '2', cardNumber: '5424180112349012', cardholderName: 'John Doe',
-    userId: 'u1', accountId: 'a2', type: 'credit', network: 'Mastercard',
-    expiryMonth: 8, expiryYear: 2025, status: 'active', isVirtual: true,
-    dailyLimit: 5000, monthlyLimit: 20000, spentToday: 1200,
-  },
-];
-
-const mockNotifications: NotificationType[] = [
-  {
-    id: '1', userId: 'u1', type: 'transaction', title: 'Payment Received',
-    message: 'You received $2,500 from Employer Inc.', isRead: false,
-    createdAt: new Date(Date.now() - 1800000).toISOString(),
-  },
-  {
-    id: '2', userId: 'u1', type: 'security', title: 'Login Alert',
-    message: 'New login from Chrome on Windows', isRead: false,
-    createdAt: new Date(Date.now() - 7200000).toISOString(),
-  },
-  {
-    id: '3', userId: 'u1', type: 'system', title: 'Statement Available',
-    message: 'Your August statement is ready to view', isRead: true,
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-];
 
 const notificationIcons: Record<string, React.ElementType> = {
-  transaction: ArrowUpRight, security: CreditCard, account: Wallet, promotion: Bell, system: Settings, kyc: UserPlus,
+  transaction: ArrowUpRight, security: CreditCard, account: Wallet, promotion: Bell, system: SettingsIcon, kyc: UserPlus,
 };
 
 const statusColors: Record<string, string> = {
@@ -194,8 +120,63 @@ function KpiCard({
 
 export default function DashboardPage() {
   const [balanceHidden, setBalanceHidden] = useState(false);
-  const userName = 'John';
+  const [loading, setLoading] = useState(true);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [notifications, setNotifications] = useState<NotificationType[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [accountsRes, transactionsRes, cardsRes, notificationsRes] = await Promise.all([
+          accountService.getAccounts(),
+          transactionService.getTransactions(),
+          cardService.getCards(),
+          notificationService.getNotifications(),
+        ]);
+        if (accountsRes.data) setAccounts(accountsRes.data);
+        if (transactionsRes.data) setTransactions(transactionsRes.data);
+        if (cardsRes.data) setCards(cardsRes.data);
+        if (notificationsRes.data) setNotifications(notificationsRes.data);
+      } catch {
+        toast.error('Failed to load dashboard data');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const { user } = useAuthStore();
+  const userName = user?.firstName || 'User';
   const now = new Date();
+
+  const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0);
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const recentTxns = transactions.filter((t) => new Date(t.createdAt) >= thirtyDaysAgo);
+  const monthlyIncome = recentTxns
+    .filter((t) => t.type === 'deposit' || t.type === 'refund' || t.type === 'interest')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const monthlyExpenses = recentTxns
+    .filter((t) => t.type === 'payment' || t.type === 'withdrawal' || t.type === 'fee' || t.type === 'transfer')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const savingsProgress = totalBalance > 0 ? Math.min(Math.round((totalBalance / 100000) * 100), 100) : 0;
+
+  const kpis = [
+    { label: 'Total Balance', value: totalBalance, change: 0, changeType: 'increase' as const, icon: Wallet },
+    { label: 'Monthly Income', value: monthlyIncome, change: 0, changeType: 'increase' as const, icon: TrendingUp },
+    { label: 'Monthly Expenses', value: monthlyExpenses, change: 0, changeType: 'decrease' as const, icon: TrendingDown },
+    { label: 'Savings Goal', value: savingsProgress, change: 0, changeType: 'increase' as const, icon: Target },
+  ];
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthlyAgg = transactions.reduce<Record<string, number>>((acc, t) => {
+    const m = monthNames[new Date(t.createdAt).getMonth()];
+    acc[m] = (acc[m] || 0) + t.amount;
+    return acc;
+  }, {});
+  const spendingData = monthNames.map((month) => ({ month, spending: monthlyAgg[month] || 0 }));
 
   const spendingTooltip = ({ active, payload, label }: any) => {
     if (active && payload?.length) {
@@ -209,6 +190,16 @@ export default function DashboardPage() {
     return null;
   };
 
+  if (loading) {
+    return (
+      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -219,7 +210,7 @@ export default function DashboardPage() {
       </motion.div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-        {mockKpis.map((kpi) => (
+        {kpis.map((kpi) => (
           <KpiCard
             key={kpi.label}
             {...kpi}
@@ -239,7 +230,7 @@ export default function DashboardPage() {
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={mockSpendingData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+              <AreaChart data={spendingData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="spendingGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#2563EB" stopOpacity={0.2} />
@@ -264,7 +255,7 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-3">
-            {mockTransactions.slice(0, 5).map((txn) => (
+            {transactions.slice(0, 5).map((txn) => (
               <div key={txn.id} className="flex items-center justify-between py-2 border-b border-surface-border last:border-0">
                 <div className="min-w-0 flex-1 mr-3">
                   <p className="text-sm font-medium text-text truncate">{txn.description}</p>
@@ -291,7 +282,7 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-3">
-            {mockCards.slice(0, 2).map((card) => (
+            {cards.slice(0, 2).map((card) => (
               <div key={card.id} className="p-4 rounded-lg bg-gradient-to-br from-gray-900 to-gray-800 shadow-md relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-24 h-24 -mr-6 -mt-6 rounded-full bg-white/5" />
                 <div className="absolute bottom-0 left-0 w-16 h-16 -ml-4 -mb-4 rounded-full bg-white/5" />
@@ -313,7 +304,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ))}
-            {mockCards.length === 0 && (
+            {cards.length === 0 && (
               <div className="text-center py-6">
                 <CreditCard className="w-8 h-8 text-text-muted mx-auto mb-2" />
                 <p className="text-sm text-text-muted">No cards yet</p>
@@ -353,7 +344,7 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-3">
-            {mockNotifications.slice(0, 3).map((notif) => {
+            {notifications.slice(0, 3).map((notif) => {
               const Icon = notificationIcons[notif.type] || Bell;
               return (
                 <div key={notif.id} className="flex items-start gap-3 py-2 border-b border-surface-border last:border-0">
@@ -376,7 +367,7 @@ export default function DashboardPage() {
                 </div>
               );
             })}
-            {mockNotifications.length === 0 && (
+            {notifications.length === 0 && (
               <div className="text-center py-6">
                 <Bell className="w-8 h-8 text-text-muted mx-auto mb-2" />
                 <p className="text-sm text-text-muted">No notifications</p>
@@ -389,4 +380,3 @@ export default function DashboardPage() {
   );
 }
 
-function Settings(props: any) { return <svg {...props} />; }

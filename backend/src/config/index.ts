@@ -10,8 +10,8 @@ export const config = {
     url: process.env.REDIS_URL || 'redis://localhost:6379',
   },
   jwt: {
-    secret: process.env.JWT_SECRET || 'fallback-dev-secret',
-    refreshSecret: process.env.JWT_REFRESH_SECRET || 'fallback-dev-refresh-secret',
+    secret: process.env.JWT_SECRET || 'dev',
+    refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh',
     expiresIn: process.env.JWT_EXPIRES_IN || '15m',
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
@@ -34,9 +34,9 @@ export const config = {
     expiryHours: parseInt(process.env.SESSION_EXPIRY_HOURS || '24', 10),
   },
   rateLimit: {
-    windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
-    max: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
+    windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
+    max: parseInt(process.env.RATE_LIMIT_MAX || '1000', 10),
   },
-} as const;
+};
 
 export type Config = typeof config;

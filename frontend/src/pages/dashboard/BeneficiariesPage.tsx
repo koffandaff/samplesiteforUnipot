@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, Search, Edit3, Trash2, X, CheckCircle, User, Building2,
@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
+import { beneficiaryService } from '@/services/beneficiary.service';
 import type { Beneficiary } from '@/types';
 
 const containerVariants = {
@@ -18,12 +19,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockBeneficiaries: Beneficiary[] = [
-  { id: 'b1', userId: 'u1', accountNumber: '1234567890', ifscCode: 'HDFC0001234', name: 'Alice Johnson', nickname: 'Alice', bankName: 'HDFC Bank', isVerified: true, status: 'active' },
-  { id: 'b2', userId: 'u1', accountNumber: '0987654321', ifscCode: 'ICIC0005678', name: 'Bob Williams', nickname: 'Bob', bankName: 'ICICI Bank', isVerified: true, status: 'active' },
-  { id: 'b3', userId: 'u1', accountNumber: '5678901234', ifscCode: 'SBIN0009012', name: 'Carol Davis', nickname: 'Carol', bankName: 'State Bank of India', isVerified: false, status: 'active' },
-  { id: 'b4', userId: 'u1', accountNumber: '4321098765', ifscCode: 'AXIS0003456', name: 'David Brown', nickname: 'David', bankName: 'Axis Bank', isVerified: true, status: 'active' },
-];
+
 
 interface BeneficiaryFormData {
   accountNumber: string;
@@ -35,15 +31,30 @@ interface BeneficiaryFormData {
 }
 
 export default function BeneficiariesPage() {
-  const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>(mockBeneficiaries);
+  const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>([]);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState<BeneficiaryFormData>({
     accountNumber: '', ifscCode: '', bankName: '', name: '', nickname: '', transferLimit: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof BeneficiaryFormData, string>>>({});
+
+  useEffect(() => {
+    const fetchBeneficiaries = async () => {
+      try {
+        const res = await beneficiaryService.getBeneficiaries();
+        if (res.data) setBeneficiaries(res.data);
+      } catch {
+        toast.error('Failed to load beneficiaries');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBeneficiaries();
+  }, []);
 
   const filtered = beneficiaries.filter((b) =>
     b.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -78,30 +89,49 @@ export default function BeneficiariesPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return;
-    setLoading(true);
-    setTimeout(() => {
+    setSubmitting(true);
+    try {
       if (editingId) {
-        setBeneficiaries((prev) => prev.map((b) => b.id === editingId ? { ...b, ...formData, nickname: formData.nickname || formData.name } : b));
+        const res = await beneficiaryService.updateBeneficiary(editingId, {
+          accountNumber: formData.accountNumber,
+          ifscCode: formData.ifscCode,
+          bankName: formData.bankName,
+          name: formData.name,
+          nickname: formData.nickname || formData.name,
+        });
+        if (res.data) {
+          setBeneficiaries((prev) => prev.map((b) => b.id === editingId ? res.data! : b));
+        }
         toast.success('Beneficiary updated');
       } else {
-        const newBen: Beneficiary = {
-          id: `b${Date.now()}`, userId: 'u1', accountNumber: formData.accountNumber,
-          ifscCode: formData.ifscCode, bankName: formData.bankName, name: formData.name,
-          nickname: formData.nickname || formData.name, isVerified: false, status: 'active',
-        };
-        setBeneficiaries((prev) => [newBen, ...prev]);
+        const res = await beneficiaryService.addBeneficiary({
+          accountNumber: formData.accountNumber,
+          ifscCode: formData.ifscCode,
+          bankName: formData.bankName,
+          name: formData.name,
+          nickname: formData.nickname || formData.name,
+        });
+        if (res.data) setBeneficiaries((prev) => [res.data!, ...prev]);
         toast.success('Beneficiary added');
       }
-      setLoading(false);
       setShowForm(false);
-    }, 1000);
+    } catch {
+      toast.error('Failed to save beneficiary');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setBeneficiaries((prev) => prev.filter((b) => b.id !== id));
-    toast.success('Beneficiary removed');
+  const handleDelete = async (id: string) => {
+    try {
+      await beneficiaryService.deleteBeneficiary(id);
+      setBeneficiaries((prev) => prev.filter((b) => b.id !== id));
+      toast.success('Beneficiary removed');
+    } catch {
+      toast.error('Failed to remove beneficiary');
+    }
   };
 
   const getInitials = (name: string) => {
@@ -135,6 +165,11 @@ export default function BeneficiariesPage() {
         </div>
       </motion.div>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((beneficiary, i) => (
           <motion.div key={beneficiary.id} variants={itemVariants} layout className="card-base p-5 hover:shadow-card-hover transition-shadow">
@@ -147,7 +182,8 @@ export default function BeneficiariesPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <h3 className="text-base font-semibold text-text truncate">{beneficiary.name}</h3>
+                  {/* VULNERABILITY: XSS - renders unsanitized user input */}
+                  <h3 className="text-base font-semibold text-text truncate" dangerouslySetInnerHTML={{ __html: beneficiary.name }} />
                   {beneficiary.isVerified && (
                     <span className="flex items-center gap-0.5 text-[10px] font-medium text-success-600 bg-success-50 px-1.5 py-0.5 rounded-full">
                       <CheckCircle className="w-3 h-3" /> Verified
@@ -159,9 +195,12 @@ export default function BeneficiariesPage() {
                     </span>
                   )}
                 </div>
-                {beneficiary.nickname !== beneficiary.name && (
-                  <p className="text-xs text-text-muted mb-0.5">{beneficiary.nickname}</p>
-                )}
+                  {beneficiary.nickname !== beneficiary.name && (
+                    <>
+                      {/* VULNERABILITY: XSS - renders unsanitized user input */}
+                      <p className="text-xs text-text-muted mb-0.5" dangerouslySetInnerHTML={{ __html: beneficiary.nickname }} />
+                    </>
+                  )}
                 <p className="text-sm font-mono text-text-secondary tracking-wider mt-1">
                   **** **** {beneficiary.accountNumber.slice(-4)}
                 </p>
@@ -181,7 +220,7 @@ export default function BeneficiariesPage() {
             </div>
           </motion.div>
         ))}
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <motion.div variants={itemVariants} className="col-span-full card-base p-12 text-center">
             <User className="w-12 h-12 text-text-muted mx-auto mb-3" />
             <h3 className="text-base font-semibold text-text mb-1">No Beneficiaries</h3>
@@ -192,6 +231,7 @@ export default function BeneficiariesPage() {
           </motion.div>
         )}
       </div>
+      )}
 
       <AnimatePresence>
         {showForm && (
@@ -241,8 +281,8 @@ export default function BeneficiariesPage() {
                 ))}
                 <div className="flex gap-3 pt-2">
                   <button onClick={() => setShowForm(false)} className="btn-secondary flex-1">Cancel</button>
-                  <button onClick={handleSubmit} disabled={loading} className="btn-primary flex-1 flex items-center justify-center gap-2">
-                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <button onClick={handleSubmit} disabled={submitting} className="btn-primary flex-1 flex items-center justify-center gap-2">
+                    {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                     {editingId ? 'Update' : 'Add Beneficiary'}
                   </button>
                 </div>

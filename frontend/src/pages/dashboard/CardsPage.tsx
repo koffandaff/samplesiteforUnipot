@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CreditCard, Plus, MoreVertical, Snowflake, Flame, RefreshCw,
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
+import { cardService } from '@/services/card.service';
 import type { Card } from '@/types';
 
 const containerVariants = {
@@ -19,26 +20,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockCards: Card[] = [
-  {
-    id: 'c1', cardNumber: '4532015112345678', cardholderName: 'John Doe',
-    userId: 'u1', accountId: 'a1', type: 'debit', network: 'Visa',
-    expiryMonth: 12, expiryYear: 2026, status: 'active', isVirtual: false,
-    dailyLimit: 3000, monthlyLimit: 10000, spentToday: 450,
-  },
-  {
-    id: 'c2', cardNumber: '5424180112349012', cardholderName: 'John Doe',
-    userId: 'u1', accountId: 'a2', type: 'credit', network: 'Mastercard',
-    expiryMonth: 8, expiryYear: 2025, status: 'active', isVirtual: true,
-    dailyLimit: 5000, monthlyLimit: 20000, spentToday: 1200,
-  },
-  {
-    id: 'c3', cardNumber: '3742450012345678', cardholderName: 'John Doe',
-    userId: 'u1', accountId: 'a1', type: 'credit', network: 'Amex',
-    expiryMonth: 3, expiryYear: 2027, status: 'frozen', isVirtual: false,
-    dailyLimit: 10000, monthlyLimit: 30000, spentToday: 0,
-  },
-];
+
 
 const statusColors: Record<string, string> = {
   active: 'bg-success-50 text-success-600 border-success-200',
@@ -126,26 +108,50 @@ function CreditCardVisual({ card, onAction }: { card: Card; onAction: (action: s
 }
 
 export default function CardsPage() {
-  const [cards, setCards] = useState<Card[]>(mockCards);
+  const [cards, setCards] = useState<Card[]>([]);
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [_actionLoading, setActionLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const handleCardAction = (cardId: string, action: string) => {
-    setActionLoading(true);
-    setTimeout(() => {
+  useEffect(() => {
+    const fetchCards = async () => {
+      try {
+        const res = await cardService.getCards();
+        if (res.data) setCards(res.data);
+      } catch {
+        toast.error('Failed to load cards');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCards();
+  }, []);
+
+  const handleCardAction = async (cardId: string, action: string) => {
+    try {
       if (action === 'freeze') {
-        setCards((prev) => prev.map((c) => c.id === cardId ? { ...c, status: c.status === 'frozen' ? 'active' : 'frozen' as Card['status'] } : c));
-        toast.success(`Card ${cards.find(c => c.id === cardId)?.status === 'frozen' ? 'unfrozen' : 'frozen'} successfully`);
+        const card = cards.find((c) => c.id === cardId);
+        if (!card) return;
+        if (card.status === 'frozen') {
+          await cardService.unfreezeCard(cardId);
+          setCards((prev) => prev.map((c) => c.id === cardId ? { ...c, status: 'active' } : c));
+          toast.success('Card unfrozen');
+        } else {
+          await cardService.freezeCard(cardId);
+          setCards((prev) => prev.map((c) => c.id === cardId ? { ...c, status: 'frozen' } : c));
+          toast.success('Card frozen');
+        }
       } else if (action === 'replace') {
+        await cardService.replaceCard(cardId);
         toast.success('Card replacement requested');
       } else if (action === 'pin') {
         toast.success('PIN update initiated');
       } else if (action === 'limits') {
         toast.success('Limit settings opened');
       }
-      setActionLoading(false);
-    }, 1000);
+    } catch {
+      toast.error('Failed to perform action');
+    }
   };
 
   return (
@@ -160,6 +166,11 @@ export default function CardsPage() {
         </button>
       </motion.div>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {cards.map((card) => (
           <motion.div key={card.id} variants={itemVariants} layout>
@@ -213,6 +224,7 @@ export default function CardsPage() {
           </motion.div>
         )}
       </div>
+      )}
 
       <AnimatePresence>
         {showApplyModal && (

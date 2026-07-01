@@ -5,9 +5,10 @@
     "type": "transaction",
     "title": "Payment Received",
     "message": "You received $2,500 from Employer Inc.",
-    "isRead": false,
+    "isRead": true,
     "createdAt": "2026-06-22T11:20:30.289Z",
-    "updatedAt": "2026-06-22T11:20:30.289Z"
+    "updatedAt": "2026-06-29T07:44:05.230Z",
+    "readAt": "2026-06-29T07:44:05.230Z"
   },
   {
     "id": "notif-2",
@@ -15,9 +16,10 @@
     "type": "security",
     "title": "Login Alert",
     "message": "New login from Chrome on Windows",
-    "isRead": false,
+    "isRead": true,
     "createdAt": "2026-06-22T11:20:30.289Z",
-    "updatedAt": "2026-06-22T11:20:30.289Z"
+    "updatedAt": "2026-06-29T07:44:05.230Z",
+    "readAt": "2026-06-29T07:44:05.230Z"
   },
   {
     "id": "notif-3",

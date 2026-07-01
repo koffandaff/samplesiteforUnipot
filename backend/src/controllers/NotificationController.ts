@@ -8,7 +8,7 @@ export class NotificationController {
     try {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
-      const result = await NotificationService.getNotifications(req.user!.userId, page, limit);
+      const result = await NotificationService.getNotifications(req.user!.userId);
       success(res, result);
     } catch (err) {
       next(err);

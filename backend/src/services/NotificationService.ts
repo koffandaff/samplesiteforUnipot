@@ -19,20 +19,10 @@ export class NotificationService {
     });
   }
 
-  async getNotifications(userId: string, page: number = 1, limit: number = 20) {
+  async getNotifications(userId: string) {
     const items = notificationsDb.findMany((n) => n.userId === userId);
     items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const total = items.length;
-    const start = (page - 1) * limit;
-    const paged = items.slice(start, start + limit);
-
-    return {
-      items: paged,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+    return items;
   }
 
   async markAsRead(notificationId: string, userId: string) {

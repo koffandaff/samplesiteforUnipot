@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -11,6 +11,9 @@ import {
 import clsx from 'clsx';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
+import { accountService } from '@/services/account.service';
+import { transactionService } from '@/services/transaction.service';
+import type { Account } from '@/types';
 
 const transferSchema = z.object({
   fromAccountId: z.string().min(1, 'Select a source account'),
@@ -27,11 +30,6 @@ const transferSchema = z.object({
 
 type TransferFormData = z.infer<typeof transferSchema>;
 
-const mockAccounts = [
-  { id: 'a1', label: 'Current Account (****7890)', balance: 45250.80 },
-  { id: 'a2', label: 'Savings Account (****4321)', balance: 25000.00 },
-];
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.1 } },
@@ -46,44 +44,68 @@ export default function TransferPage() {
   const [step, setStep] = useState<'form' | 'review' | 'success'>('form');
   const [loading, setLoading] = useState(false);
   const [referenceNumber, setReferenceNumber] = useState('');
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(true);
+
+  useEffect(() => {
+    accountService.getAccounts()
+      .then((res) => {
+        setAccounts(res.data);
+      })
+      .catch(() => {
+        toast.error('Failed to load accounts');
+      })
+      .finally(() => setAccountsLoading(false));
+  }, []);
 
   const {
     register, handleSubmit, watch, formState: { errors },
   } = useForm<TransferFormData>({
     resolver: zodResolver(transferSchema),
     defaultValues: { schedule: 'now', recurring: false },
+    shouldUnregister: false,
   });
 
   const fromAccountId = watch('fromAccountId');
   const amount = watch('amount');
   const schedule = watch('schedule');
-  const selectedAccount = mockAccounts.find((a) => a.id === fromAccountId);
-  const toAccount = watch('toAccountNumber');
+  const selectedAccount = accounts.find((a) => a.id === fromAccountId);
+  const toAccountNumber = watch('toAccountNumber');
   const description = watch('description');
 
-  const insufficientBalance = selectedAccount && amount > selectedAccount.balance;
-  const sameAccount = selectedAccount && toAccount?.includes(selectedAccount.label.slice(-4));
+  const insufficientBalance = selectedAccount && Number(amount) > selectedAccount.balance;
 
   const onSubmit = (_data: TransferFormData) => {
     if (insufficientBalance) {
       toast.error('Insufficient balance');
       return;
     }
-    if (sameAccount) {
-      toast.error('Cannot transfer to the same account');
-      return;
-    }
     setStep('review');
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
+    if (!toAccountNumber || toAccountNumber.length < 6) {
+      toast.error('Invalid destination account number');
+      setStep('form');
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setReferenceNumber(`NVBK-${Date.now().toString(36).toUpperCase()}`);
+    try {
+      const res = await transactionService.transfer({
+        fromAccount: fromAccountId,
+        toAccount: toAccountNumber,
+        amount: Number(amount),
+        description: description || undefined,
+      });
+      setReferenceNumber(res.data.referenceNumber);
       setStep('success');
       toast.success('Transfer completed successfully!');
-    }, 2000);
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Transfer failed';
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -107,21 +129,21 @@ export default function TransferPage() {
           >
             <div>
               <label className="block text-sm font-medium text-text mb-1.5">From Account</label>
-              <select {...register('fromAccountId')} className={clsx('input-base', errors.fromAccountId && 'border-danger-500 ring-1 ring-danger-500')}>
-                <option value="">Select account</option>
-                {mockAccounts.map((acc) => (
-                  <option key={acc.id} value={acc.id}>{acc.label} — ${acc.balance.toFixed(2)}</option>
+              <select {...register('fromAccountId')} className={clsx('input-base', errors.fromAccountId && 'border-danger-500 ring-1 ring-danger-500')} disabled={accountsLoading}>
+                <option value="">{accountsLoading ? 'Loading...' : 'Select account'}</option>
+                {accounts.map((acc) => (
+                  <option key={acc.id} value={acc.id}>{acc.type.charAt(0).toUpperCase() + acc.type.slice(1)} (****{acc.accountNumber.slice(-4)}) — ${acc.balance.toFixed(2)}</option>
                 ))}
               </select>
               {errors.fromAccountId && <p className="text-xs text-danger-500 mt-1">{errors.fromAccountId.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text mb-1.5">To Account</label>
+              <label className="block text-sm font-medium text-text mb-1.5">To Account Number</label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Enter account number"
+                  placeholder="e.g. 1000010003"
                   {...register('toAccountNumber')}
                   className={clsx('input-base', errors.toAccountNumber && 'border-danger-500 ring-1 ring-danger-500')}
                 />
@@ -130,6 +152,9 @@ export default function TransferPage() {
                 </button>
               </div>
               {errors.toAccountNumber && <p className="text-xs text-danger-500 mt-1">{errors.toAccountNumber.message}</p>}
+              {!errors.toAccountNumber && (
+                <p className="text-xs text-text-muted mt-1">Test accounts: 1000010003, 1000010004, 1000010005</p>
+              )}
             </div>
 
             <div>
@@ -200,8 +225,8 @@ export default function TransferPage() {
             <h2 className="text-lg font-semibold text-text">Review Transfer</h2>
             <div className="space-y-3 p-4 rounded-lg bg-surface border border-surface-border">
               {[
-                { label: 'From', value: selectedAccount?.label || '' },
-                { label: 'To', value: toAccount },
+                { label: 'From', value: selectedAccount ? `${selectedAccount.type.charAt(0).toUpperCase() + selectedAccount.type.slice(1)} (****${selectedAccount.accountNumber.slice(-4)})` : '' },
+                { label: 'To', value: toAccountNumber },
                 { label: 'Amount', value: `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}`, highlight: true },
                 { label: 'Description', value: description || 'No description' },
                 { label: 'Schedule', value: schedule === 'now' ? 'Immediately' : `Scheduled for ${format(new Date(watch('scheduledDate') || ''), 'dd MMM yyyy')}` },
@@ -243,7 +268,7 @@ export default function TransferPage() {
                 </div>
                 <div className="flex items-center justify-between gap-8">
                   <span className="text-text-secondary">To</span>
-                  <span className="font-medium text-text font-mono">{toAccount}</span>
+                  <span className="font-medium text-text font-mono">{toAccountNumber}</span>
                 </div>
                 <div className="flex items-center justify-between gap-8">
                   <span className="text-text-secondary">Reference</span>

@@ -1,6 +1,8 @@
 import { AccountRepository } from '@/repositories/AccountRepository';
+import { TransactionRepository } from '@/repositories/TransactionRepository';
 import { transactionsDb } from '@/database';
 import { generateAccountNumber } from '@/utils/helpers';
+import { generateUUID } from '@/security/crypto';
 import { AppError } from '@/middlewares/errorHandler';
 import { logAction } from '@/middlewares/audit';
 import { Request } from 'express';
@@ -8,7 +10,7 @@ import PDFDocument from 'pdfkit';
 import dayjs from 'dayjs';
 
 export class AccountService {
-  async createAccount(data: { userId: string; type: 'savings' | 'current'; branchCode: string; ifscCode: string }, req: Request) {
+  async createAccount(data: { userId: string; type: 'savings' | 'current'; branchCode?: string; ifscCode?: string; currency?: string }, req: Request) {
     const existingAccounts = AccountRepository.findByUserId(data.userId);
     if (existingAccounts.length >= 10) {
       throw new AppError('Maximum account limit reached', 400, 'MAX_ACCOUNTS');
@@ -21,10 +23,10 @@ export class AccountService {
       userId: data.userId,
       type: data.type,
       balance: 0,
-      currency: 'INR',
+      currency: data.currency || 'INR',
       status: 'active',
-      branchCode: data.branchCode,
-      ifscCode: data.ifscCode,
+      branchCode: data.branchCode || 'BR001',
+      ifscCode: data.ifscCode || 'NOVA0000001',
       openedAt: new Date().toISOString(),
     });
 
@@ -49,9 +51,17 @@ export class AccountService {
       throw new AppError('Account not found', 404, 'ACCOUNT_NOT_FOUND');
     }
     if (account.userId !== userId) {
-      throw new AppError('Access denied', 403, 'ACCESS_DENIED');
+      throw new AppError('Account not found', 404, 'ACCOUNT_NOT_FOUND');
     }
     return account;
+  }
+
+  async updateAccount(id: string, updates: Record<string, any>) {
+    const account = AccountRepository.findById(id);
+    if (!account) {
+      throw new AppError('Account not found', 404, 'ACCOUNT_NOT_FOUND');
+    }
+    return AccountRepository.update(id, updates);
   }
 
   async getAccountByNumber(accountNumber: string) {
@@ -96,6 +106,49 @@ export class AccountService {
     });
 
     return unfrozen;
+  }
+
+  async deposit(accountId: string, userId: string, amount: number, req: Request) {
+    if (!amount || amount <= 0) {
+      throw new AppError('Invalid deposit amount', 400, 'INVALID_AMOUNT');
+    }
+
+    const account = await this.getAccountById(accountId, userId);
+    if (account.status !== 'active') {
+      throw new AppError('Account is not active', 400, 'ACCOUNT_NOT_ACTIVE');
+    }
+
+    const newBalance = account.balance + amount;
+    AccountRepository.updateBalance(accountId, newBalance);
+
+    TransactionRepository.create({
+      transactionId: generateUUID(),
+      fromAccount: 'deposit',
+      toAccount: accountId,
+      amount,
+      currency: account.currency,
+      type: 'credit',
+      status: 'completed',
+      description: 'Cash deposit',
+      category: 'deposit',
+      referenceNumber: `DEP${Date.now()}`,
+      isScheduled: false,
+      isRecurring: false,
+      fee: 0,
+      totalAmount: amount,
+      completedAt: new Date().toISOString(),
+      processedAt: new Date().toISOString(),
+    });
+
+    await logAction(req, {
+      action: 'transfer',
+      resource: 'Account',
+      resourceId: accountId,
+      severity: 'low',
+      details: { type: 'deposit', amount },
+    });
+
+    return AccountRepository.findById(accountId);
   }
 
   async getAccountStatement(accountId: string, userId: string, startDate?: string, endDate?: string) {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Bell, ArrowRightLeft, Shield, Megaphone, Settings, CheckCheck,
@@ -7,6 +7,7 @@ import {
 import clsx from 'clsx';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
+import { notificationService } from '@/services/notification.service';
 import type { Notification } from '@/types';
 
 const containerVariants = {
@@ -19,16 +20,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockNotifications: Notification[] = [
-  { id: 'n1', userId: 'u1', type: 'transaction', title: 'Payment Received', message: 'You received $2,500.00 from Employer Inc. Reference: NVBK-2024-001234', isRead: false, createdAt: new Date(Date.now() - 1800000).toISOString() },
-  { id: 'n2', userId: 'u1', type: 'security', title: 'New Login Detected', message: 'A new sign-in from Chrome on Windows 11. If this wasn\'t you, secure your account immediately.', isRead: false, createdAt: new Date(Date.now() - 7200000).toISOString() },
-  { id: 'n3', userId: 'u1', type: 'system', title: 'Monthly Statement Ready', message: 'Your account statement for August 2024 is now available for download.', isRead: true, createdAt: new Date(Date.now() - 86400000).toISOString() },
-  { id: 'n4', userId: 'u1', type: 'account', title: 'Account Update', message: 'Your savings account interest rate has been updated to 4.5% p.a.', isRead: false, createdAt: new Date(Date.now() - 172800000).toISOString() },
-  { id: 'n5', userId: 'u1', type: 'promotion', title: 'Credit Card Offer', message: 'Upgrade to our Platinum Credit Card and enjoy 5x reward points on travel.', isRead: true, createdAt: new Date(Date.now() - 259200000).toISOString() },
-  { id: 'n6', userId: 'u1', type: 'transaction', title: 'Large Withdrawal Alert', message: 'A withdrawal of $5,000.00 was made from your current account.', isRead: true, createdAt: new Date(Date.now() - 345600000).toISOString() },
-  { id: 'n7', userId: 'u1', type: 'security', title: 'Two-Factor Auth Enabled', message: 'Two-factor authentication has been successfully enabled on your account.', isRead: false, createdAt: new Date(Date.now() - 432000000).toISOString() },
-  { id: 'n8', userId: 'u1', type: 'kyc', title: 'KYC Update Required', message: 'Please update your KYC documents to continue enjoying full banking services.', isRead: true, createdAt: new Date(Date.now() - 604800000).toISOString() },
-];
+
 
 const notificationTypeConfig: Record<string, { icon: React.ElementType; color: string }> = {
   transaction: { icon: ArrowRightLeft, color: 'bg-success-50 text-success-600' },
@@ -50,17 +42,42 @@ function NotificationIcon({ type }: { type: string }) {
 }
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>(mockNotifications);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const res = await notificationService.getNotifications();
+        if (res.data) setNotifications(res.data);
+      } catch {
+        toast.error('Failed to load notifications');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchNotifications();
+  }, []);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  const markAsRead = (id: string) => {
-    setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, isRead: true } : n));
+  const markAsRead = async (id: string) => {
+    try {
+      await notificationService.markAsRead(id);
+      setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, isRead: true } : n));
+    } catch {
+      toast.error('Failed to mark as read');
+    }
   };
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    toast.success('All notifications marked as read');
+  const markAllAsRead = async () => {
+    try {
+      await notificationService.markAllAsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      toast.success('All notifications marked as read');
+    } catch {
+      toast.error('Failed to mark all as read');
+    }
   };
 
   return (
@@ -80,7 +97,11 @@ export default function NotificationsPage() {
       </motion.div>
 
       <motion.div variants={itemVariants} className="space-y-2">
-        {notifications.length === 0 ? (
+        {loading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : notifications.length === 0 ? (
           <div className="card-base p-12 text-center">
             <Bell className="w-12 h-12 text-text-muted mx-auto mb-3" />
             <h3 className="text-base font-semibold text-text mb-1">No Notifications</h3>

@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Plus, ChevronDown, ChevronUp, Wallet, PiggyBank, Building2,
-  RefreshCw,
+  RefreshCw, Landmark, Loader2,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
+import { accountService } from '@/services/account.service';
+import { transactionService } from '@/services/transaction.service';
 import type { Account, Transaction } from '@/types';
 
 const containerVariants = {
@@ -19,40 +22,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockAccounts: Account[] = [
-  {
-    id: 'a1', accountNumber: '1234567890', userId: 'u1',
-    type: 'current', balance: 45250.80, currency: 'USD',
-    status: 'active', ifscCode: 'NOVA0001234', branchCode: 'BR001',
-  },
-  {
-    id: 'a2', accountNumber: '0987654321', userId: 'u1',
-    type: 'savings', balance: 25000.00, currency: 'USD',
-    status: 'active', ifscCode: 'NOVA0005678', branchCode: 'BR002',
-  },
-  {
-    id: 'a3', accountNumber: '5678901234', userId: 'u1',
-    type: 'savings', balance: 14500.00, currency: 'USD',
-    status: 'frozen', ifscCode: 'NOVA0009012', branchCode: 'BR001',
-  },
-];
 
-const mockMiniStatements: Record<string, Transaction[]> = {
-  a1: [
-    { id: 't1', transactionId: 'T001', fromAccount: '1234567890', toAccount: '****5678', amount: 2500, currency: 'USD', type: 'deposit', status: 'completed', description: 'Salary Deposit', category: 'income', referenceNumber: 'R001', isScheduled: false, createdAt: new Date().toISOString() },
-    { id: 't2', transactionId: 'T002', fromAccount: '1234567890', toAccount: '****9012', amount: 450, currency: 'USD', type: 'payment', status: 'completed', description: 'Amazon Purchase', category: 'shopping', referenceNumber: 'R002', isScheduled: false, createdAt: new Date(Date.now() - 86400000).toISOString() },
-    { id: 't3', transactionId: 'T003', fromAccount: '1234567890', toAccount: '****3456', amount: 1200, currency: 'USD', type: 'withdrawal', status: 'pending', description: 'ATM Withdrawal', category: 'cash', referenceNumber: 'R003', isScheduled: false, createdAt: new Date(Date.now() - 172800000).toISOString() },
-    { id: 't4', transactionId: 'T004', fromAccount: '1234567890', toAccount: '****7890', amount: 89.99, currency: 'USD', type: 'payment', status: 'completed', description: 'Netflix Subscription', category: 'entertainment', referenceNumber: 'R004', isScheduled: false, createdAt: new Date(Date.now() - 259200000).toISOString() },
-    { id: 't5', transactionId: 'T005', fromAccount: '1234567890', toAccount: '****1111', amount: 500, currency: 'USD', type: 'transfer', status: 'completed', description: 'Transfer to Savings', category: 'transfer', referenceNumber: 'R005', isScheduled: false, createdAt: new Date(Date.now() - 345600000).toISOString() },
-  ],
-  a2: [
-    { id: 't6', transactionId: 'T006', fromAccount: '0987654321', toAccount: '****1234', amount: 1000, currency: 'USD', type: 'deposit', status: 'completed', description: 'Interest Credit', category: 'interest', referenceNumber: 'R006', isScheduled: false, createdAt: new Date().toISOString() },
-    { id: 't7', transactionId: 'T007', fromAccount: '0987654321', toAccount: '****5678', amount: 200, currency: 'USD', type: 'deposit', status: 'completed', description: 'Savings Deposit', category: 'income', referenceNumber: 'R007', isScheduled: false, createdAt: new Date(Date.now() - 604800000).toISOString() },
-  ],
-  a3: [
-    { id: 't8', transactionId: 'T008', fromAccount: '5678901234', toAccount: '****9012', amount: 300, currency: 'USD', type: 'withdrawal', status: 'completed', description: 'Emergency Withdrawal', category: 'cash', referenceNumber: 'R008', isScheduled: false, createdAt: new Date(Date.now() - 1209600000).toISOString() },
-  ],
-};
 
 const statusColors: Record<string, string> = {
   active: 'bg-success-50 text-success-600 border-success-200',
@@ -72,8 +42,7 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function AccountCard({ account, isExpanded, onToggle }: { account: Account; isExpanded: boolean; onToggle: () => void }) {
-  const transactions = mockMiniStatements[account.id] || [];
+function AccountCard({ account, isExpanded, onToggle, transactions = [], onDeposit }: { account: Account; isExpanded: boolean; onToggle: () => void; transactions?: Transaction[]; onDeposit?: (account: Account) => void }) {
   const Icon = account.type === 'savings' ? PiggyBank : Wallet;
 
   return (
@@ -101,7 +70,13 @@ function AccountCard({ account, isExpanded, onToggle }: { account: Account; isEx
             <p className="text-xs text-text-muted mt-0.5">{account.currency}</p>
           </div>
         </div>
-        <div className="flex items-center justify-center mt-4 pt-3 border-t border-surface-border">
+        <div className="flex items-center justify-between mt-4 pt-3 border-t border-surface-border">
+          <button
+            onClick={(e) => { e.stopPropagation(); onDeposit?.(account); }}
+            className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
+          >
+            <Landmark className="w-3.5 h-3.5" /> Deposit
+          </button>
           <span className="text-xs text-text-secondary flex items-center gap-1">
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             {isExpanded ? 'Hide Mini Statement' : 'View Mini Statement'}
@@ -157,13 +132,45 @@ function AccountCard({ account, isExpanded, onToggle }: { account: Account; isEx
 export default function AccountsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [statements, setStatements] = useState<Record<string, Transaction[]>>({});
+  const [selectedType, setSelectedType] = useState<'savings' | 'current' | null>(null);
+  const [selectedCurrency, setSelectedCurrency] = useState('INR');
+  const [depositingAccount, setDepositingAccount] = useState<Account | null>(null);
+  const [depositAmount, setDepositAmount] = useState('');
+  const [depositing, setDepositing] = useState(false);
 
-  const accounts = mockAccounts;
+  const fetchAccounts = async () => {
+    try {
+      const res = await accountService.getAccounts();
+      if (res.data) setAccounts(res.data);
+    } catch {
+      toast.error('Failed to load accounts');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchAccounts(); }, []);
+
   const totalBalance = accounts.reduce((sum, acc) => sum + acc.balance, 0);
 
-  const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
+  const toggleExpand = async (id: string) => {
+    if (expandedId === id) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(id);
+    if (!statements[id]) {
+      try {
+        const res = await transactionService.getTransactions({ accountId: id });
+        if (res.data) setStatements((prev) => ({ ...prev, [id]: res.data }));
+      } catch {
+        toast.error('Failed to load transactions');
+      }
+    }
   };
 
   return (
@@ -180,26 +187,34 @@ export default function AccountsPage() {
         </button>
       </motion.div>
 
-      <div className="space-y-4">
-        {accounts.map((account) => (
-          <AccountCard
-            key={account.id}
-            account={account}
-            isExpanded={expandedId === account.id}
-            onToggle={() => toggleExpand(account.id)}
-          />
-        ))}
-        {accounts.length === 0 && (
-          <motion.div variants={itemVariants} className="card-base p-12 text-center">
-            <Building2 className="w-12 h-12 text-text-muted mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-text mb-1">No Accounts Yet</h3>
-            <p className="text-sm text-text-muted mb-4">Open your first account to get started with NovaBank.</p>
-            <button onClick={() => setShowCreateModal(true)} className="btn-primary flex items-center gap-2 mx-auto">
-              <Plus className="w-4 h-4" /> Open New Account
-            </button>
-          </motion.div>
-        )}
-      </div>
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {accounts.map((account) => (
+            <AccountCard
+              key={account.id}
+              account={account}
+              isExpanded={expandedId === account.id}
+              onToggle={() => toggleExpand(account.id)}
+              transactions={statements[account.id] || []}
+              onDeposit={(acc) => setDepositingAccount(acc)}
+            />
+          ))}
+          {accounts.length === 0 && (
+            <motion.div variants={itemVariants} className="card-base p-12 text-center">
+              <Building2 className="w-12 h-12 text-text-muted mx-auto mb-3" />
+              <h3 className="text-base font-semibold text-text mb-1">No Accounts Yet</h3>
+              <p className="text-sm text-text-muted mb-4">Open your first account to get started with NovaBank.</p>
+              <button onClick={() => setShowCreateModal(true)} className="btn-primary flex items-center gap-2 mx-auto">
+                <Plus className="w-4 h-4" /> Open New Account
+              </button>
+            </motion.div>
+          )}
+        </div>
+      )}
 
       <AnimatePresence>
         {showCreateModal && (
@@ -225,14 +240,12 @@ export default function AccountsPage() {
                     {(['savings', 'current'] as const).map((type) => (
                       <button
                         key={type}
-                        className="flex flex-col items-center gap-2 p-4 rounded-lg border border-surface-border hover:border-primary-300 hover:bg-primary-50 transition-all"
-                        onClick={() => {
-                          setLoading(true);
-                          setTimeout(() => {
-                            setLoading(false);
-                            setShowCreateModal(false);
-                          }, 1500);
-                        }}
+                        className={`flex flex-col items-center gap-2 p-4 rounded-lg border transition-all ${
+                          selectedType === type
+                            ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-200'
+                            : 'border-surface-border hover:border-primary-300 hover:bg-primary-50'
+                        }`}
+                        onClick={() => setSelectedType(type)}
                       >
                         {type === 'savings' ? <PiggyBank className="w-8 h-8 text-success-600" /> : <Wallet className="w-8 h-8 text-primary-600" />}
                         <span className="text-sm font-medium text-text capitalize">{type}</span>
@@ -242,7 +255,7 @@ export default function AccountsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-text mb-1.5">Currency</label>
-                  <select className="input-base">
+                  <select value={selectedCurrency} onChange={(e) => setSelectedCurrency(e.target.value)} className="input-base">
                     <option value="USD">USD - US Dollar</option>
                     <option value="EUR">EUR - Euro</option>
                     <option value="GBP">GBP - British Pound</option>
@@ -250,10 +263,100 @@ export default function AccountsPage() {
                   </select>
                 </div>
                 <div className="flex gap-3 pt-2">
-                  <button onClick={() => setShowCreateModal(false)} className="btn-secondary flex-1">Cancel</button>
-                  <button disabled={loading} className="btn-primary flex-1 flex items-center justify-center gap-2">
-                    {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
-                    {loading ? 'Creating...' : 'Create Account'}
+                  <button onClick={() => { setShowCreateModal(false); setSelectedType(null); }} className="btn-secondary flex-1">Cancel</button>
+                  <button
+                    disabled={creating || !selectedType}
+                    onClick={async () => {
+                      if (!selectedType) return;
+                      setCreating(true);
+                      try {
+                        await accountService.createAccount(selectedType, selectedCurrency);
+                        toast.success('Account created successfully');
+                        setShowCreateModal(false);
+                        setSelectedType(null);
+                        fetchAccounts();
+                      } catch {
+                        toast.error('Failed to create account');
+                      } finally {
+                        setCreating(false);
+                      }
+                    }}
+                    className="btn-primary flex-1 flex items-center justify-center gap-2"
+                  >
+                    {creating && <RefreshCw className="w-4 h-4 animate-spin" />}
+                    {creating ? 'Creating...' : 'Create Account'}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {depositingAccount && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+            onClick={() => { if (!depositing) setDepositingAccount(null); }}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="card-base p-6 w-full max-w-sm"
+            >
+              <h2 className="text-lg font-semibold text-text mb-1">Deposit Funds</h2>
+              <p className="text-sm text-text-muted mb-4">
+                {depositingAccount.type} Account • {depositingAccount.accountNumber.replace(/(\d{4})/g, '$1 ').trim()}
+              </p>
+              <p className="text-sm text-text mb-2">Current Balance: <span className="font-semibold">${depositingAccount.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span></p>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-text mb-1.5">Amount</label>
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={depositAmount}
+                    onChange={(e) => setDepositAmount(e.target.value)}
+                    placeholder="Enter amount"
+                    className="input-base"
+                  />
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => { setDepositingAccount(null); setDepositAmount(''); }}
+                    disabled={depositing}
+                    className="btn-secondary flex-1"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    disabled={depositing || !depositAmount || parseFloat(depositAmount) <= 0}
+                    onClick={async () => {
+                      const amount = parseFloat(depositAmount);
+                      if (!amount || amount <= 0) return;
+                      setDepositing(true);
+                      try {
+                        await accountService.deposit(depositingAccount.id, amount);
+                        toast.success('Deposit successful');
+                        setDepositingAccount(null);
+                        setDepositAmount('');
+                        fetchAccounts();
+                      } catch {
+                        toast.error('Failed to deposit');
+                      } finally {
+                        setDepositing(false);
+                      }
+                    }}
+                    className="btn-primary flex-1 flex items-center justify-center gap-2"
+                  >
+                    {depositing && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {depositing ? 'Processing...' : 'Deposit'}
                   </button>
                 </div>
               </div>

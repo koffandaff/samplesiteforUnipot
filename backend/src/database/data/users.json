@@ -14,7 +14,9 @@
       "role-admin"
     ],
     "createdAt": "2026-06-22T11:20:30.274Z",
-    "updatedAt": "2026-06-22T11:20:30.274Z"
+    "updatedAt": "2026-06-30T05:11:29.044Z",
+    "lockUntil": null,
+    "lastLoginAt": "2026-06-30T05:11:29.044Z"
   },
   {
     "id": "u-emp",
@@ -49,9 +51,9 @@
       "role-user"
     ],
     "createdAt": "2026-06-22T11:20:30.275Z",
-    "updatedAt": "2026-06-24T03:19:34.578Z",
+    "updatedAt": "2026-06-30T18:40:28.238Z",
     "lockUntil": null,
-    "lastLoginAt": "2026-06-24T03:19:34.578Z"
+    "lastLoginAt": "2026-06-30T18:40:28.238Z"
   },
   {
     "id": "u-cust2",
@@ -103,11 +105,129 @@
     },
     "kycStatus": "pending",
     "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 3,
+    "isLocked": true,
+    "failedLoginAttempts": 5,
     "roles": [],
     "id": "a6344d78-f011-4c69-9b70-761f3ae38d75",
     "createdAt": "2026-06-22T11:27:07.871Z",
-    "updatedAt": "2026-06-22T11:29:46.862Z"
+    "updatedAt": "2026-06-30T17:49:46.472Z",
+    "lockUntil": "2026-06-30T18:49:46.472Z"
+  },
+  {
+    "email": "qwe@gmail.com",
+    "phone": "9874102635",
+    "password": "qweqwe123qwe@",
+    "firstName": "qwe",
+    "lastName": "qwe",
+    "address": {
+      "street": "",
+      "city": "",
+      "state": "",
+      "postalCode": "",
+      "country": ""
+    },
+    "kycStatus": "pending",
+    "isActive": true,
+    "isLocked": true,
+    "failedLoginAttempts": 5,
+    "roles": [],
+    "id": "95e0e97a-610c-43e7-8f91-0fc2d4f8ab95",
+    "createdAt": "2026-06-29T06:08:05.287Z",
+    "updatedAt": "2026-06-30T04:28:23.058Z",
+    "lockUntil": "2026-06-30T05:28:23.058Z"
+  },
+  {
+    "email": "q@gmail.com",
+    "phone": "9874563210",
+    "password": "qweqwe@123",
+    "firstName": "qwe",
+    "lastName": "qwe",
+    "address": {
+      "street": "",
+      "city": "",
+      "state": "",
+      "postalCode": "",
+      "country": ""
+    },
+    "kycStatus": "pending",
+    "isActive": true,
+    "isLocked": false,
+    "failedLoginAttempts": 4,
+    "roles": [],
+    "id": "b5331ba1-6d7c-4725-a725-9a817aa6f996",
+    "createdAt": "2026-06-30T04:29:12.428Z",
+    "updatedAt": "2026-06-30T17:45:42.541Z"
+  },
+  {
+    "email": "e@gmail.com",
+    "phone": "7410852963",
+    "password": "$2a$12$r2l5IYolvZRFIjcXTfAczeC0k8BEXkOxmRPfhWXeC55bPSRQf5D5C",
+    "firstName": "ab",
+    "lastName": "cd",
+    "address": {
+      "street": "",
+      "city": "",
+      "state": "",
+      "postalCode": "",
+      "country": ""
+    },
+    "kycStatus": "pending",
+    "isActive": true,
+    "isLocked": false,
+    "failedLoginAttempts": 0,
+    "roles": [],
+    "id": "6d76cd10-c84c-461a-b67c-ee617a81b1a2",
+    "createdAt": "2026-06-30T18:22:27.926Z",
+    "updatedAt": "2026-06-30T18:22:40.932Z",
+    "lockUntil": null,
+    "lastLoginAt": "2026-06-30T18:22:40.932Z"
+  },
+  {
+    "email": "newuser@test.com",
+    "phone": "9876543211",
+    "password": "$2a$12$LFbBTZvJ1iyLamnSkyF7geiTW4tXwmH5BdKGSLfo8.gksP/uhC2fq",
+    "firstName": "New",
+    "lastName": "User",
+    "address": {
+      "street": "",
+      "city": "",
+      "state": "",
+      "postalCode": "",
+      "country": ""
+    },
+    "kycStatus": "pending",
+    "isActive": true,
+    "isLocked": false,
+    "failedLoginAttempts": 0,
+    "roles": [],
+    "id": "2e89a065-da32-48bf-b14f-382d88fcf69f",
+    "createdAt": "2026-06-30T18:36:20.970Z",
+    "updatedAt": "2026-06-30T18:36:32.081Z",
+    "lockUntil": null,
+    "lastLoginAt": "2026-06-30T18:36:32.081Z"
+  },
+  {
+    "email": "xdx@gmail.com",
+    "phone": "9638520741",
+    "password": "$2a$12$ALW.3uBK0MlmvF7e92CVlOAFocry4YepGEymUPf9I46JNkxKXKwrS",
+    "firstName": "xdx",
+    "lastName": "xdx",
+    "address": {
+      "street": "",
+      "city": "",
+      "state": "",
+      "postalCode": "",
+      "country": ""
+    },
+    "kycStatus": "pending",
+    "isActive": true,
+    "isLocked": false,
+    "failedLoginAttempts": 0,
+    "roles": [],
+    "id": "46445b16-76fa-4ac7-9650-fda15e2af293",
+    "createdAt": "2026-07-01T03:23:02.213Z",
+    "updatedAt": "2026-07-01T03:38:08.794Z",
+    "lockUntil": null,
+    "lastLoginAt": "2026-07-01T03:38:08.794Z"
   }
 ]

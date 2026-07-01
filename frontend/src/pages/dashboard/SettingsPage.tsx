@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   User, Shield, Smartphone, Bell, Globe, Monitor, Smartphone as DeviceIcon,
@@ -6,6 +6,16 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
+import { authService } from '@/services/auth.service';
+import { useAuthStore } from '@/store/authStore';
+
+interface Session {
+  id: string; device: string; browser: string; ip: string; location: string; lastActive: string; isCurrent: boolean;
+}
+
+interface Device {
+  id: string; name: string; type: string; lastUsed: string; isTrusted: boolean;
+}
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -17,25 +27,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-interface Session {
-  id: string; device: string; browser: string; ip: string; location: string; lastActive: string; isCurrent: boolean;
-}
 
-interface Device {
-  id: string; name: string; type: string; lastUsed: string; isTrusted: boolean;
-}
-
-const mockSessions: Session[] = [
-  { id: 's1', device: 'Windows 11', browser: 'Chrome 118', ip: '192.168.1.100', location: 'Mumbai, IN', lastActive: 'Just now', isCurrent: true },
-  { id: 's2', device: 'iPhone 15', browser: 'Safari', ip: '192.168.1.101', location: 'Mumbai, IN', lastActive: '2 hours ago', isCurrent: false },
-  { id: 's3', device: 'macOS Sonoma', browser: 'Firefox 119', ip: '203.0.113.45', location: 'Delhi, IN', lastActive: '3 days ago', isCurrent: false },
-];
-
-const mockDevices: Device[] = [
-  { id: 'd1', name: 'John\'s iPhone', type: 'mobile', lastUsed: '2 hours ago', isTrusted: true },
-  { id: 'd2', name: 'John\'s Laptop', type: 'desktop', lastUsed: 'Just now', isTrusted: true },
-  { id: 'd3', name: 'Office PC', type: 'desktop', lastUsed: '1 week ago', isTrusted: false },
-];
 
 function SectionCard({ icon: Icon, title, children }: { icon: React.ElementType; title: string; children: React.ReactNode }) {
   return (
@@ -69,7 +61,17 @@ function Toggle({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean
 }
 
 export default function SettingsPage() {
-  const [profile, setProfile] = useState({ firstName: 'John', lastName: 'Doe', email: 'john.doe@example.com', phone: '+1 (555) 123-4567' });
+  const storeUser = useAuthStore((s) => s.user);
+  const [profile, setProfile] = useState({ firstName: '', lastName: '', email: '', phone: '' });
+
+  // Initialize profile from store user
+  useEffect(() => {
+    if (storeUser) {
+      setProfile({ firstName: storeUser.firstName, lastName: storeUser.lastName, email: storeUser.email, phone: storeUser.phone || '' });
+    } else {
+      setProfile({ firstName: 'John', lastName: 'Doe', email: 'john.doe@example.com', phone: '+1 (555) 123-4567' });
+    }
+  }, [storeUser]);
   const [editProfile, setEditProfile] = useState(false);
   const [profileForm, setProfileForm] = useState(profile);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -80,10 +82,11 @@ export default function SettingsPage() {
   const [twoFactor, setTwoFactor] = useState(false);
 
   const [notifPrefs, setNotifPrefs] = useState({ transactions: true, security: true, promotions: false, account: true });
-  const [sessions, setSessions] = useState<Session[]>(mockSessions);
-  const [devices, setDevices] = useState<Device[]>(mockDevices);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [devices, setDevices] = useState<Device[]>([]);
   const [sessionLoading, setSessionLoading] = useState<string | null>(null);
   const [deviceLoading, setDeviceLoading] = useState<string | null>(null);
+  const [settingsLoading, setSettingsLoading] = useState(true);
 
   const handleProfileSave = () => {
     setProfileLoading(true);
@@ -95,34 +98,77 @@ export default function SettingsPage() {
     }, 1000);
   };
 
-  const handlePasswordChange = () => {
+  const handlePasswordChange = async () => {
     if (!passwordForm.current || !passwordForm.newPass) { toast.error('Fill all fields'); return; }
     if (passwordForm.newPass !== passwordForm.confirm) { toast.error('Passwords do not match'); return; }
     if (passwordForm.newPass.length < 8) { toast.error('Password must be at least 8 characters'); return; }
     setPasswordLoading(true);
-    setTimeout(() => {
+    try {
+      await authService.changePassword(passwordForm.current, passwordForm.newPass);
       setPasswordForm({ current: '', newPass: '', confirm: '' });
-      setPasswordLoading(false);
       toast.success('Password changed');
-    }, 1500);
+    } catch {
+      toast.error('Failed to change password');
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
-  const revokeSession = (id: string) => {
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [sessRes, devRes] = await Promise.all([
+          authService.getSessions(),
+          authService.getDevices(),
+        ]);
+        if (sessRes.data) setSessions(sessRes.data as Session[]);
+        if (devRes.data) setDevices(devRes.data as Device[]);
+      } catch {
+        toast.error('Failed to load session data');
+      } finally {
+        setSettingsLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const revokeSession = async (id: string) => {
     setSessionLoading(id);
-    setTimeout(() => {
+    try {
+      await authService.revokeSession(id);
       setSessions((prev) => prev.filter((s) => s.id !== id));
-      setSessionLoading(null);
       toast.success('Session revoked');
-    }, 1000);
+    } catch {
+      toast.error('Failed to revoke session');
+    } finally {
+      setSessionLoading(null);
+    }
   };
 
-  const removeDevice = (id: string) => {
+  const removeDevice = async (id: string) => {
     setDeviceLoading(id);
-    setTimeout(() => {
+    try {
+      await authService.removeDevice(id);
       setDevices((prev) => prev.filter((d) => d.id !== id));
-      setDeviceLoading(null);
       toast.success('Device removed');
-    }, 1000);
+    } catch {
+      toast.error('Failed to remove device');
+    } finally {
+      setDeviceLoading(null);
+    }
+  };
+
+  const trustDevice = async (id: string) => {
+    setDeviceLoading(id);
+    try {
+      await authService.trustDevice(id);
+      setDevices((prev) => prev.map((d) => d.id === id ? { ...d, isTrusted: true } : d));
+      toast.success('Device trusted');
+    } catch {
+      toast.error('Failed to trust device');
+    } finally {
+      setDeviceLoading(null);
+    }
   };
 
   return (
@@ -231,6 +277,11 @@ export default function SettingsPage() {
       </SectionCard>
 
       <SectionCard icon={Smartphone} title="Trusted Devices">
+        {settingsLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <div className="w-6 h-6 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : (
         <div className="space-y-3">
           {devices.length === 0 ? (
             <p className="text-sm text-text-muted text-center py-4">No trusted devices</p>
@@ -246,17 +297,30 @@ export default function SettingsPage() {
                     <p className="text-xs text-text-muted">Last used: {device.lastUsed}</p>
                   </div>
                 </div>
-                <button
-                  onClick={() => removeDevice(device.id)}
-                  disabled={deviceLoading === device.id}
-                  className="p-1.5 rounded-md hover:bg-danger-50 text-text-secondary hover:text-danger-600 transition-colors"
-                >
-                  {deviceLoading === device.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
-                </button>
+                <div className="flex items-center gap-2">
+                  {!device.isTrusted && (
+                    <button
+                      onClick={() => trustDevice(device.id)}
+                      disabled={deviceLoading === device.id}
+                      className="p-1.5 rounded-md hover:bg-success-50 text-text-secondary hover:text-success-600 transition-colors"
+                      title="Trust device"
+                    >
+                      {deviceLoading === device.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4" />}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => removeDevice(device.id)}
+                    disabled={deviceLoading === device.id}
+                    className="p-1.5 rounded-md hover:bg-danger-50 text-text-secondary hover:text-danger-600 transition-colors"
+                  >
+                    {deviceLoading === device.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             ))
           )}
         </div>
+        )}
       </SectionCard>
 
       <SectionCard icon={Bell} title="Notification Preferences">
@@ -282,6 +346,11 @@ export default function SettingsPage() {
       </SectionCard>
 
       <SectionCard icon={Globe} title="Active Sessions">
+        {settingsLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <div className="w-6 h-6 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : (
         <div className="space-y-3">
           {sessions.length === 0 ? (
             <p className="text-sm text-text-muted text-center py-4">No active sessions</p>
@@ -315,6 +384,7 @@ export default function SettingsPage() {
             ))
           )}
         </div>
+        )}
       </SectionCard>
     </motion.div>
   );

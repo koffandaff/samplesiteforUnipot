@@ -6,6 +6,7 @@ import DashboardLayout from '@/layouts/DashboardLayout';
 import EmployeeLayout from '@/layouts/EmployeeLayout';
 import AdminLayout from '@/layouts/AdminLayout';
 import NotFoundPage from '@/pages/NotFoundPage';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
@@ -63,7 +64,8 @@ export default function App() {
             <Route path="verify-otp" element={<OtpVerificationPage />} />
           </Route>
 
-          <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<ProtectedRoute />}>
+            <Route element={<DashboardLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="accounts" element={<AccountsPage />} />
             <Route path="accounts/:id" element={<AccountDetailPage />} />
@@ -76,6 +78,7 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="profile" element={<SettingsPage />} />
             <Route path="statements" element={<AccountsPage />} />
+            </Route>
           </Route>
 
           <Route path="/employee" element={<EmployeeLayout />}>

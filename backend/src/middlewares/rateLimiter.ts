@@ -11,7 +11,7 @@ function getRedisStore(): any {
 
 export const generalLimiter = rateLimit({
   windowMs: config.rateLimit.windowMs,
-  max: config.rateLimit.max,
+  max: 10000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -24,7 +24,7 @@ export const generalLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -33,7 +33,6 @@ export const authLimiter = rateLimit({
     data: null,
     errors: ['AUTH_RATE_LIMIT_EXCEEDED'],
   },
-  skipSuccessfulRequests: true,
 });
 
 export const sensitiveLimiter = rateLimit({

@@ -1,6 +1,7 @@
 import { config } from '@/config';
 import { UserRepository } from '@/repositories/UserRepository';
-import { sessionsDb, otpTokensDb } from '@/database';
+import { sessionsDb, otpTokensDb, accountsDb } from '@/database';
+import { generateAccountNumber } from '@/utils/helpers';
 import { hashPassword, comparePassword } from '@/security/password';
 import { generateTokenPair, verifyRefreshToken } from '@/security/jwt';
 import { hashData, generateOTP } from '@/security/crypto';
@@ -19,7 +20,7 @@ export class AuthService {
     lastName: string;
     dateOfBirth?: string;
     address?: Record<string, string>;
-  }) {
+  }, req?: Request, ipAddress?: string, userAgent?: string) {
     const existingUser = UserRepository.findByEmail(data.email);
     if (existingUser) {
       throw new AppError('Email already registered', 409, 'EMAIL_EXISTS');
@@ -33,7 +34,7 @@ export class AuthService {
     const user = UserRepository.create({
       email: data.email,
       phone: data.phone,
-      password: data.password,
+      password: await hashPassword(data.password),
       firstName: data.firstName,
       lastName: data.lastName,
       dateOfBirth: data.dateOfBirth,
@@ -51,8 +52,55 @@ export class AuthService {
       roles: [],
     });
 
+    const accountNumber = generateAccountNumber();
+    accountsDb.create({
+      accountNumber,
+      userId: user.id,
+      type: 'savings',
+      balance: 0,
+      currency: 'INR',
+      status: 'active',
+      branchCode: 'BR001',
+      ifscCode: 'NOVA0000001',
+      openedAt: new Date().toISOString(),
+    });
+
+    if (req) {
+      await logAction(req, {
+        action: 'transfer',
+        resource: 'Account',
+        resourceId: user.id,
+        severity: 'low',
+        details: { type: 'account_created_on_register', accountNumber },
+      });
+    }
+
+    const payload: Omit<JwtPayload, 'type'> = {
+      userId: user.id,
+      email: user.email,
+      roles: user.roles,
+    };
+    const tokens = generateTokenPair(payload);
+    const sessionExpiry = dayjs().add(config.session.expiryHours, 'hour').toISOString();
+
+    const hashedToken = hashData(tokens.accessToken);
+    const hashedRefreshToken = hashData(tokens.refreshToken);
+
+    sessionsDb.create({
+      userId: user.id,
+      token: hashedToken,
+      refreshToken: hashedRefreshToken,
+      ipAddress: ipAddress || '',
+      userAgent: userAgent || '',
+      isValid: true,
+      expiresAt: sessionExpiry,
+    });
+
     const { password: _, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+    return {
+      user: userWithoutPassword,
+      ...tokens,
+    };
   }
 
   async login(email: string, password: string, ipAddress: string, userAgent: string, req: Request) {

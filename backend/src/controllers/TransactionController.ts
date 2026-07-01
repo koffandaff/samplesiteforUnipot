@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { RequestWithUser } from '@/types';
 import TransactionService from '@/services/TransactionService';
-import { success, paginated } from '@/utils/apiResponse';
+import { success } from '@/utils/apiResponse';
 
 export class TransactionController {
   async createTransfer(req: RequestWithUser, res: Response, next: NextFunction): Promise<void> {
@@ -18,10 +18,8 @@ export class TransactionController {
 
   async getTransactions(req: RequestWithUser, res: Response, next: NextFunction): Promise<void> {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 10;
-      const result = await TransactionService.getTransactions(req.user!.userId, page, limit);
-      paginated(res, result.items, { page: result.page, limit: result.limit, total: result.total });
+      const transactions = await TransactionService.getTransactions(req.user!.userId);
+      success(res, transactions);
     } catch (err) {
       next(err);
     }

@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  Search, Send, ArrowRightLeft,
+  Search, Send, ArrowRightLeft, RefreshCw,
   CheckCircle, XCircle, Clock, ChevronLeft, ChevronRight,
   Receipt,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
+import { transactionService } from '@/services/transaction.service';
 import type { Transaction } from '@/types';
 import { usePagination } from '@/hooks/usePagination';
 
@@ -21,26 +23,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-const mockTransactions: Transaction[] = Array.from({ length: 25 }, (_, i) => ({
-  id: `t${i}`,
-  transactionId: `TXN${String(i + 1).padStart(4, '0')}`,
-  fromAccount: i % 2 === 0 ? '****1234' : '****5678',
-  toAccount: '****9012',
-  amount: [2500, 450, 89.99, 1200, 500, 75.50, 200, 1500, 3200, 180, 65, 900, 2100, 350, 40, 600, 125, 780, 430, 55, 1100, 290, 850, 670, 95][i % 25],
-  currency: 'USD',
-  type: ['transfer', 'payment', 'deposit', 'withdrawal', 'refund', 'fee', 'interest'][i % 7] as Transaction['type'],
-  status: (() => {
-    if (i < 15) return 'completed';
-    if (i < 20) return 'pending';
-    if (i < 23) return 'failed';
-    return 'processing';
-  })(),
-  description: ['Salary Deposit', 'Amazon Purchase', 'Electric Bill', 'ATM Withdrawal', 'Freelance Payment', 'Spotify Subscription', 'Grocery Store', 'Rent Payment', 'Wire Transfer', 'Coffee Shop', 'Insurance Premium', 'Dividend Payment', 'Refund', 'Service Fee', 'Interest Credit', 'Uber Ride', 'Gym Membership', 'Phone Bill', 'Online Transfer', 'Tax Payment', 'Dining Out', 'Hotel Booking', 'Flight Tickets', 'Fuel Station', 'Shopping Mall'][i % 25],
-  category: ['income', 'shopping', 'bills', 'cash', 'freelance', 'entertainment', 'food', 'housing', 'transfer', 'dining', 'insurance', 'investment', 'refund', 'fee', 'interest', 'travel', 'fitness', 'utilities', 'transfer', 'tax', 'dining', 'travel', 'travel', 'transport', 'shopping'][i % 25],
-  referenceNumber: `NVBK-2024-${String(i + 1).padStart(6, '0')}`,
-  isScheduled: false,
-  createdAt: new Date(Date.now() - i * 86400000).toISOString(),
-}));
+
 
 const statusConfig: Record<string, { color: string; icon: React.ElementType }> = {
   completed: { color: 'bg-success-50 text-success-600 border-success-200', icon: CheckCircle },
@@ -67,9 +50,25 @@ export default function TransactionsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const { page, limit, totalPages, hasNext, hasPrev, setPage, nextPage, prevPage } = usePagination({ total: mockTransactions.length });
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { page, limit, totalPages, hasNext, hasPrev, setPage, nextPage, prevPage } = usePagination({ total: transactions.length });
 
-  const filtered = mockTransactions.filter((txn) => {
+  const fetchTransactions = async () => {
+    setLoading(true);
+    try {
+      const res = await transactionService.getTransactions();
+      if (res.data) setTransactions(res.data);
+    } catch {
+      toast.error('Failed to load transactions');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchTransactions(); }, []);
+
+  const filtered = transactions.filter((txn) => {
     if (search && !txn.description.toLowerCase().includes(search.toLowerCase())) return false;
     if (typeFilter !== 'all' && txn.type !== typeFilter) return false;
     if (statusFilter !== 'all' && txn.status !== statusFilter) return false;
@@ -87,9 +86,14 @@ export default function TransactionsPage() {
           <h1 className="text-2xl font-bold text-text">Transactions</h1>
           <p className="text-sm text-text-secondary mt-0.5">View and manage all your transactions</p>
         </div>
-        <Link to="/dashboard/transfer" className="btn-primary flex items-center gap-2">
-          <Send className="w-4 h-4" /> New Transfer
-        </Link>
+        <div className="flex items-center gap-3">
+          <button onClick={fetchTransactions} className="btn-secondary flex items-center gap-2">
+            <RefreshCw className={clsx('w-4 h-4', loading && 'animate-spin')} /> Refresh
+          </button>
+          <Link to="/dashboard/transfer" className="btn-primary flex items-center gap-2">
+            <Send className="w-4 h-4" /> New Transfer
+          </Link>
+        </div>
       </motion.div>
 
       <motion.div variants={itemVariants} className="card-base p-4">
@@ -140,33 +144,13 @@ export default function TransactionsPage() {
               </tr>
             </thead>
             <tbody>
-              {paginated.map((txn) => (
-                <tr key={txn.id} className="border-b border-surface-border last:border-0 hover:bg-surface/30 transition-colors">
-                  <td className="py-3.5 px-4 text-text-secondary whitespace-nowrap text-xs">
-                    {format(new Date(txn.createdAt), 'dd MMM yyyy')}
-                    <br /><span className="text-text-muted">{format(new Date(txn.createdAt), 'HH:mm')}</span>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <p className="font-medium text-text">{txn.description}</p>
-                    <p className="text-xs text-text-muted font-mono">{txn.referenceNumber}</p>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary capitalize">
-                      <ArrowRightLeft className="w-3.5 h-3.5" /> {txn.type}
-                    </span>
-                  </td>
-                  <td className={clsx('py-3.5 px-4 text-right font-semibold', txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? 'text-success-600' : 'text-danger-600')}>
-                    {txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? '+' : '-'}${txn.amount.toFixed(2)}
-                  </td>
-                  <td className="py-3.5 px-4 text-center"><StatusBadge status={txn.status} /></td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button className="p-1.5 rounded-md hover:bg-surface text-text-secondary hover:text-text transition-colors" title="View Details">
-                      <Receipt className="w-4 h-4" />
-                    </button>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="py-16 text-center">
+                    <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto" />
                   </td>
                 </tr>
-              ))}
-              {paginated.length === 0 && (
+              ) : paginated.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-16 text-center">
                     <Receipt className="w-12 h-12 text-text-muted mx-auto mb-3" />
@@ -177,6 +161,34 @@ export default function TransactionsPage() {
                     </Link>
                   </td>
                 </tr>
+              ) : (
+                paginated.map((txn) => (
+                  <tr key={txn.id} className="border-b border-surface-border last:border-0 hover:bg-surface/30 transition-colors">
+                    <td className="py-3.5 px-4 text-text-secondary whitespace-nowrap text-xs">
+                      {format(new Date(txn.createdAt), 'dd MMM yyyy')}
+                      <br /><span className="text-text-muted">{format(new Date(txn.createdAt), 'HH:mm')}</span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      {/* VULNERABILITY: XSS - renders unsanitized user input */}
+                      <p className="font-medium text-text" dangerouslySetInnerHTML={{ __html: txn.description }} />
+                      <p className="text-xs text-text-muted font-mono">{txn.referenceNumber}</p>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary capitalize">
+                        <ArrowRightLeft className="w-3.5 h-3.5" /> {txn.type}
+                      </span>
+                    </td>
+                    <td className={clsx('py-3.5 px-4 text-right font-semibold', txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? 'text-success-600' : 'text-danger-600')}>
+                      {txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? '+' : '-'}${txn.amount.toFixed(2)}
+                    </td>
+                    <td className="py-3.5 px-4 text-center"><StatusBadge status={txn.status} /></td>
+                    <td className="py-3.5 px-4 text-right">
+                      <button className="p-1.5 rounded-md hover:bg-surface text-text-secondary hover:text-text transition-colors" title="View Details">
+                        <Receipt className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>

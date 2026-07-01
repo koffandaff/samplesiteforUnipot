@@ -8,8 +8,26 @@ export class AuthController {
   async register(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { email, phone, password, firstName, lastName, dateOfBirth, address } = req.body;
-      const user = await AuthService.register({ email, phone, password, firstName, lastName, dateOfBirth, address });
-      success(res, user, 'Registration successful', 201);
+      const ipAddress = req.ip || req.headers['x-forwarded-for'] as string || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const result = await AuthService.register({ email, phone, password, firstName, lastName, dateOfBirth, address }, req, ipAddress, userAgent);
+
+      res.cookie('accessToken', result.accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 15 * 60 * 1000,
+      });
+
+      res.cookie('refreshToken', result.refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        path: '/api/auth/refresh',
+      });
+
+      success(res, result, 'Registration successful', 201);
     } catch (err) {
       next(err);
     }

@@ -1,6 +1,5 @@
 import 'module-alias/register';
 import express from 'express';
-import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { config } from '@/config';
@@ -9,13 +8,12 @@ import { logger } from '@/config/logger';
 import { generalLimiter } from '@/middlewares/rateLimiter';
 import { errorHandler } from '@/middlewares/errorHandler';
 import routes from '@/routes';
+import { usersDb, accountsDb, transactionsDb } from '@/database';
 
 const app = express();
 
-app.use(helmet());
 app.use(cors({
-  origin: config.cors.origin,
-  credentials: true,
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-Id', 'X-Request-Id'],
 }));
@@ -29,6 +27,22 @@ app.use((req, _res, next) => {
   const requestId = (req.headers['x-request-id'] as string) || `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   (req as any).requestId = requestId;
   next();
+});
+
+// Debug endpoints
+app.get('/api/debug/users', (_req, res) => {
+  const users = usersDb.findAll().map(u => ({ ...u }));
+  res.json({ success: true, data: users, total: users.length });
+});
+
+app.get('/api/debug/accounts', (_req, res) => {
+  const accounts = accountsDb.findAll();
+  res.json({ success: true, data: accounts, total: accounts.length });
+});
+
+app.get('/api/debug/transactions', (_req, res) => {
+  const transactions = transactionsDb.findAll();
+  res.json({ success: true, data: transactions, total: transactions.length });
 });
 
 app.get('/health', (_req, res) => {
