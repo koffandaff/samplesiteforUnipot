@@ -81,7 +81,8 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="/employee" element={<EmployeeLayout />}>
+          <Route path="/employee" element={<ProtectedRoute />}>
+            <Route element={<EmployeeLayout />}>
             <Route index element={<EmployeeDashboard />} />
             <Route path="customers" element={<CustomerLookup />} />
             <Route path="customers/:id" element={<CustomerLookup />} />
@@ -89,9 +90,11 @@ export default function App() {
             <Route path="approvals" element={<KycReviewPage />} />
             <Route path="cards" element={<CardManagement />} />
             <Route path="reports" element={<AuditHistory />} />
+            </Route>
           </Route>
 
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route path="/admin" element={<ProtectedRoute />}>
+            <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<UserManagement />} />
             <Route path="users/:id" element={<UserManagement />} />
@@ -101,6 +104,7 @@ export default function App() {
             <Route path="settings" element={<SystemConfig />} />
             <Route path="system" element={<SystemConfig />} />
             <Route path="analytics" element={<AdminDashboard />} />
+            </Route>
           </Route>
 
           <Route path="/" element={<Navigate to="/auth/login" replace />} />

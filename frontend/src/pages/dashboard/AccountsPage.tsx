@@ -98,14 +98,14 @@ function AccountCard({ account, isExpanded, onToggle, transactions = [], onDepos
               {transactions.length > 0 ? (
                 <div className="space-y-2">
                   {transactions.map((txn) => (
-                    <div key={txn.id} className="flex items-center justify-between py-2 px-3 rounded-lg bg-card border border-surface-border">
+                    <div key={txn.id} className="flex items-center justify-between py-2 px-3 rounded-lg bg-surface-card border border-surface-border">
                       <div className="min-w-0 flex-1 mr-3">
                         <p className="text-sm font-medium text-text truncate">{txn.description}</p>
                         <p className="text-xs text-text-muted">{format(new Date(txn.createdAt), 'dd MMM yyyy')}</p>
                       </div>
                       <div className="text-right flex-shrink-0">
                         <p className={clsx('text-sm font-semibold', txn.amount > 0 ? 'text-success-600' : 'text-danger-600')}>
-                          {txn.type === 'deposit' || txn.type === 'refund' ? '+' : '-'}${txn.amount.toLocaleString()}
+                          {txn.type === 'credit' || txn.type === 'deposit' || txn.type === 'refund' ? '+' : '-'}${txn.amount.toLocaleString()}
                         </p>
                         <StatusBadge status={txn.status} />
                       </div>
@@ -222,7 +222,7 @@ export default function AccountsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
             onClick={() => setShowCreateModal(false)}
           >
             <motion.div
@@ -299,7 +299,7 @@ export default function AccountsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
             onClick={() => { if (!depositing) setDepositingAccount(null); }}
           >
             <motion.div

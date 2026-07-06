@@ -48,7 +48,7 @@ export default function AdminDashboard() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="lg:col-span-2 bg-card rounded-card shadow-card border border-surface-border p-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="lg:col-span-2 bg-surface-card rounded-card shadow-card border border-surface-border p-6">
           <h2 className="text-lg font-semibold text-text mb-4">User Registration (Last 15 Days)</h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="space-y-4">
-          <div className="bg-card rounded-card shadow-card border border-surface-border p-5">
+          <div className="bg-surface-card rounded-card shadow-card border border-surface-border p-5">
             <h2 className="text-sm font-semibold text-text mb-4">System Health</h2>
             <div className="space-y-3">
               {systemHealth.map((s, i) => {
@@ -88,7 +88,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="bg-card rounded-card shadow-card border border-surface-border p-5">
+          <div className="bg-surface-card rounded-card shadow-card border border-surface-border p-5">
             <h2 className="text-sm font-semibold text-text mb-4">Quick Actions</h2>
             <div className="space-y-2">
               <button className="w-full py-2 px-3 rounded-button bg-surface text-text text-sm font-medium hover:bg-surface-border transition-colors flex items-center gap-2"><Bell className="w-4 h-4" />Send Notification</button>
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
         </motion.div>
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-card rounded-card shadow-card border border-surface-border p-6">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-surface-card rounded-card shadow-card border border-surface-border p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-text">Recent Audit Logs</h2>
           <button className="text-sm text-primary-600 hover:text-primary-800 font-medium">View All</button>

@@ -7,7 +7,7 @@ export default function Navbar() {
   const { sidebarOpen, toggleSidebar } = useUiStore();
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 bg-card border-b border-surface-border z-40">
+    <header className="fixed top-0 left-0 right-0 h-16 bg-surface-card border-b border-surface-border z-50">
       <div className="flex items-center h-full px-4 lg:px-6">
         <button
           onClick={toggleSidebar}

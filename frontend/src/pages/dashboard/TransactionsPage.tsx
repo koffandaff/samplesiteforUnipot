@@ -178,8 +178,8 @@ export default function TransactionsPage() {
                         <ArrowRightLeft className="w-3.5 h-3.5" /> {txn.type}
                       </span>
                     </td>
-                    <td className={clsx('py-3.5 px-4 text-right font-semibold', txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? 'text-success-600' : 'text-danger-600')}>
-                      {txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? '+' : '-'}${txn.amount.toFixed(2)}
+                    <td className={clsx('py-3.5 px-4 text-right font-semibold', txn.type === 'credit' || txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? 'text-success-600' : 'text-danger-600')}>
+                      {txn.type === 'credit' || txn.type === 'deposit' || txn.type === 'refund' || txn.type === 'interest' ? '+' : '-'}${txn.amount.toFixed(2)}
                     </td>
                     <td className="py-3.5 px-4 text-center"><StatusBadge status={txn.status} /></td>
                     <td className="py-3.5 px-4 text-right">

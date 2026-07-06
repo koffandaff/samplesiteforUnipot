@@ -66,7 +66,7 @@ export default function CustomerLookup() {
         </div>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-card rounded-card shadow-card border border-surface-border p-6">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-surface-card rounded-card shadow-card border border-surface-border p-6">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
@@ -100,12 +100,12 @@ export default function CustomerLookup() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className={clsx('lg:col-span-2 space-y-3', selectedCustomer && 'hidden lg:block')}>
           {!searchQuery ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-card rounded-card shadow-card border border-surface-border p-12 text-center">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-surface-card rounded-card shadow-card border border-surface-border p-12 text-center">
               <User className="w-12 h-12 text-text-muted mx-auto mb-4" />
               <p className="text-text-secondary">Enter a search query to find customers</p>
             </motion.div>
           ) : filteredCustomers.length === 0 ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-card rounded-card shadow-card border border-surface-border p-12 text-center">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-surface-card rounded-card shadow-card border border-surface-border p-12 text-center">
               <Search className="w-12 h-12 text-text-muted mx-auto mb-4" />
               <p className="text-text-secondary">No customers found matching your search</p>
             </motion.div>
@@ -118,7 +118,7 @@ export default function CustomerLookup() {
                 transition={{ delay: idx * 0.05 }}
                 onClick={() => setSelectedCustomer(customer)}
                 className={clsx(
-                  'bg-card rounded-card shadow-card border border-surface-border p-5 cursor-pointer transition-all hover:shadow-card-hover',
+                  'bg-surface-card rounded-card shadow-card border border-surface-border p-5 cursor-pointer transition-all hover:shadow-card-hover',
                   selectedCustomer?.id === customer.id && 'ring-2 ring-primary-500'
                 )}
               >
@@ -153,7 +153,7 @@ export default function CustomerLookup() {
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="lg:col-span-1 bg-card rounded-card shadow-card border border-surface-border p-6 h-fit"
+            className="lg:col-span-1 bg-surface-card rounded-card shadow-card border border-surface-border p-6 h-fit"
           >
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-text">Customer Details</h2>

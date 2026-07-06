@@ -4,7 +4,7 @@ import { RequestWithUser } from '@/types';
 import { logger } from '@/config/logger';
 
 export interface AuditLogData {
-  action: 'login' | 'logout' | 'password_change' | 'transfer' | 'card_freeze' | 'beneficiary_added' | 'kyc_update' | 'account_freeze' | 'employee_action' | 'admin_action';
+  action: 'registration' | 'login' | 'logout' | 'password_change' | 'deposit' | 'transfer' | 'card_freeze' | 'beneficiary_added' | 'kyc_update' | 'account_freeze' | 'employee_action' | 'admin_action';
   resource: string;
   resourceId?: string;
   details?: Record<string, unknown>;

@@ -50,7 +50,7 @@ export default function EmployeeLayout() {
 
   return (
     <div className="min-h-screen bg-surface">
-      <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-surface-border z-40">
+      <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-surface-border z-50">
         <div className="flex items-center h-full px-4 lg:px-6">
           <button onClick={toggleSidebar} className="p-2 rounded-button hover:bg-surface transition-colors mr-3 lg:mr-4" aria-label="Toggle sidebar">
             <Menu className="w-5 h-5 text-text-secondary" />

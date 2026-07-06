@@ -216,7 +216,7 @@ export default function AccountDetailPage() {
                     <span className="text-xs capitalize text-text-secondary">{txn.type}</span>
                   </td>
                   <td className={clsx('py-3 px-2 text-right font-semibold', txn.type === 'deposit' || txn.type === 'refund' ? 'text-success-600' : 'text-danger-600')}>
-                    {txn.type === 'deposit' || txn.type === 'refund' ? '+' : '-'}${txn.amount.toFixed(2)}
+                    {txn.type === 'credit' || txn.type === 'deposit' || txn.type === 'refund' ? '+' : '-'}${txn.amount.toFixed(2)}
                   </td>
                   <td className="py-3 px-2 text-center"><StatusBadge status={txn.status} /></td>
                 </tr>

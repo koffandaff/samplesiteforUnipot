@@ -3,9 +3,12 @@ import type { ApiResponse, Card, CardActionPayload } from '@/types';
 
 interface CreateCardPayload {
   accountId: string;
+  cardholderName: string;
   type: 'debit' | 'credit';
   network: string;
   isVirtual?: boolean;
+  dailyLimit?: number;
+  monthlyLimit?: number;
 }
 
 interface SpendingData {

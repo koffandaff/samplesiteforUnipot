@@ -58,7 +58,7 @@ export class CardService {
     });
 
     await logAction(req, {
-      action: 'transfer',
+      action: 'admin_action',
       resource: 'Card',
       resourceId: card.id,
       severity: 'low',

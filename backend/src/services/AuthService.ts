@@ -49,7 +49,7 @@ export class AuthService {
       isActive: true,
       isLocked: false,
       failedLoginAttempts: 0,
-      roles: [],
+      roles: ['role-user'],
     });
 
     const accountNumber = generateAccountNumber();
@@ -67,8 +67,8 @@ export class AuthService {
 
     if (req) {
       await logAction(req, {
-        action: 'transfer',
-        resource: 'Account',
+        action: 'registration',
+        resource: 'User',
         resourceId: user.id,
         severity: 'low',
         details: { type: 'account_created_on_register', accountNumber },

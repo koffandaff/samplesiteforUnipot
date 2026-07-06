@@ -87,8 +87,9 @@ export default function RegisterPage() {
         password: data.password,
       });
       navigate(ROUTES.DASHBOARD.HOME, { replace: true });
-    } catch {
-      toast.error('Registration failed. Please try again.');
+    } catch (err) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Registration failed. Please try again.';
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

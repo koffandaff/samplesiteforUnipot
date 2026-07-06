@@ -65,7 +65,7 @@ export default function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-80 sm:w-96 bg-card border border-surface-border rounded-card shadow-dropdown z-50"
+            className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface-card border border-surface-border rounded-card shadow-dropdown z-[60]"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-surface-border">
               <span className="text-sm font-semibold text-text">Notifications</span>

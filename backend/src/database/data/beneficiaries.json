@@ -1,30 +1,30 @@
 [
   {
-    "id": "ben-1",
-    "userId": "u-cust1",
-    "accountNumber": "1000020001",
+    "userId": "u-user",
+    "accountNumber": "1234567890",
     "ifscCode": "HDFC0001234",
-    "name": "Alice Johnson",
-    "nickname": "Alice",
+    "name": "Test Beneficiary",
+    "nickname": "Test",
     "bankName": "HDFC Bank",
-    "transferLimit": 10000,
-    "isVerified": true,
+    "transferLimit": 0,
+    "isVerified": false,
     "status": "active",
-    "createdAt": "2026-06-22T11:20:30.290Z",
-    "updatedAt": "2026-06-22T11:20:30.290Z"
+    "id": "beab4304-0845-4045-bbb6-fff5a14768ce",
+    "createdAt": "2026-07-06T09:46:48.147Z",
+    "updatedAt": "2026-07-06T09:46:48.147Z"
   },
   {
-    "id": "ben-2",
-    "userId": "u-cust1",
-    "accountNumber": "1000020002",
-    "ifscCode": "ICIC0005678",
-    "name": "Mike Chen",
-    "nickname": "Mike",
-    "bankName": "ICICI Bank",
-    "transferLimit": 5000,
-    "isVerified": true,
+    "userId": "5f218916-c421-4611-8ab3-60b646a00a8a",
+    "accountNumber": "741058963",
+    "ifscCode": "AQW12345",
+    "name": "wqe",
+    "nickname": "q",
+    "bankName": "AQW",
+    "transferLimit": 0,
+    "isVerified": false,
     "status": "active",
-    "createdAt": "2026-06-22T11:20:30.290Z",
-    "updatedAt": "2026-06-22T11:20:30.290Z"
+    "id": "41bbadcd-f667-47f6-b244-1ccc4faad274",
+    "createdAt": "2026-07-06T09:52:55.664Z",
+    "updatedAt": "2026-07-06T09:53:21.352Z"
   }
 ]

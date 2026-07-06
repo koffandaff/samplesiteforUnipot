@@ -165,7 +165,7 @@ export default function LoginPage() {
           <div className="w-full border-t border-surface-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-3 text-text-muted">or</span>
+          <span className="bg-surface-card px-3 text-text-muted">or</span>
         </div>
       </div>
 

@@ -59,7 +59,7 @@ export default function KycReviewPage() {
               key={app.id}
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
               onClick={() => { setSelectedApp(app); setRejectReason(''); }}
-              className={clsx('bg-card rounded-card shadow-card border border-surface-border p-4 cursor-pointer transition-all hover:shadow-card-hover', selectedApp?.id === app.id && 'ring-2 ring-primary-500')}
+              className={clsx('bg-surface-card rounded-card shadow-card border border-surface-border p-4 cursor-pointer transition-all hover:shadow-card-hover', selectedApp?.id === app.id && 'ring-2 ring-primary-500')}
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center text-primary-800 font-semibold text-xs">{app.firstName[0]}{app.lastName[0]}</div>
@@ -75,7 +75,7 @@ export default function KycReviewPage() {
             </motion.div>
           ))}
           {filtered.length === 0 && (
-            <div className="bg-card rounded-card shadow-card border border-surface-border p-12 text-center">
+            <div className="bg-surface-card rounded-card shadow-card border border-surface-border p-12 text-center">
               <FileCheck className="w-12 h-12 text-text-muted mx-auto mb-4" />
               <p className="text-text-secondary">No applications found</p>
             </div>
@@ -83,7 +83,7 @@ export default function KycReviewPage() {
         </div>
 
         {selectedApp && (
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-card rounded-card shadow-card border border-surface-border p-6">
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-surface-card rounded-card shadow-card border border-surface-border p-6">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-14 h-14 rounded-full bg-primary-50 flex items-center justify-center text-primary-800 font-semibold">{selectedApp.firstName[0]}{selectedApp.lastName[0]}</div>
               <div>

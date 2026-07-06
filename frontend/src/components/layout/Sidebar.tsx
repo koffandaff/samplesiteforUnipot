@@ -49,7 +49,7 @@ export default function Sidebar() {
   return (
     <aside
       className={clsx(
-        'fixed left-0 top-16 h-[calc(100vh-64px)] bg-card border-r border-surface-border z-30 transition-all duration-300 flex flex-col',
+        'fixed left-0 top-16 h-[calc(100vh-64px)] bg-surface-card border-r border-surface-border z-30 transition-all duration-300 flex flex-col',
         sidebarOpen ? 'w-60' : 'w-16',
       )}
     >

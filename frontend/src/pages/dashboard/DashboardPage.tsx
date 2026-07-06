@@ -128,22 +128,19 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const [accountsRes, transactionsRes, cardsRes, notificationsRes] = await Promise.all([
-          accountService.getAccounts(),
-          transactionService.getTransactions(),
-          cardService.getCards(),
-          notificationService.getNotifications(),
-        ]);
-        if (accountsRes.data) setAccounts(accountsRes.data);
-        if (transactionsRes.data) setTransactions(transactionsRes.data);
-        if (cardsRes.data) setCards(cardsRes.data);
-        if (notificationsRes.data) setNotifications(notificationsRes.data);
-      } catch {
-        toast.error('Failed to load dashboard data');
-      } finally {
-        setLoading(false);
-      }
+      const [aRes, tRes, cRes, nRes] = await Promise.allSettled([
+        accountService.getAccounts(),
+        transactionService.getTransactions(),
+        cardService.getCards(),
+        notificationService.getNotifications(),
+      ]);
+      let hasError = false;
+      if (aRes.status === 'fulfilled' && aRes.value.data) setAccounts(aRes.value.data); else hasError = true;
+      if (tRes.status === 'fulfilled' && tRes.value.data) setTransactions(tRes.value.data); else hasError = true;
+      if (cRes.status === 'fulfilled' && cRes.value.data) setCards(cRes.value.data); else hasError = true;
+      if (nRes.status === 'fulfilled' && nRes.value.data) setNotifications(nRes.value.data); else hasError = true;
+      if (hasError) toast.error('Some dashboard data failed to load');
+      setLoading(false);
     };
     fetchData();
   }, []);
@@ -156,7 +153,7 @@ export default function DashboardPage() {
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const recentTxns = transactions.filter((t) => new Date(t.createdAt) >= thirtyDaysAgo);
   const monthlyIncome = recentTxns
-    .filter((t) => t.type === 'deposit' || t.type === 'refund' || t.type === 'interest')
+    .filter((t) => t.type === 'credit' || t.type === 'deposit' || t.type === 'refund' || t.type === 'interest')
     .reduce((sum, t) => sum + t.amount, 0);
   const monthlyExpenses = recentTxns
     .filter((t) => t.type === 'payment' || t.type === 'withdrawal' || t.type === 'fee' || t.type === 'transfer')
@@ -181,7 +178,7 @@ export default function DashboardPage() {
   const spendingTooltip = ({ active, payload, label }: any) => {
     if (active && payload?.length) {
       return (
-        <div className="bg-card border border-surface-border shadow-dropdown rounded-button px-3 py-2 text-xs">
+        <div className="bg-surface-card border border-surface-border shadow-dropdown rounded-button px-3 py-2 text-xs">
           <p className="text-text-secondary mb-0.5">{label}</p>
           <p className="font-semibold text-text">${payload[0].value.toLocaleString()}</p>
         </div>
@@ -263,7 +260,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className={clsx('text-sm font-semibold', txn.amount > 0 ? 'text-success-600' : 'text-danger-600')}>
-                    {txn.type === 'refund' || txn.type === 'deposit' ? '+' : '-'}${txn.amount.toLocaleString()}
+                    {txn.type === 'credit' || txn.type === 'refund' || txn.type === 'deposit' ? '+' : '-'}${txn.amount.toLocaleString()}
                   </p>
                   <StatusBadge status={txn.status} />
                 </div>

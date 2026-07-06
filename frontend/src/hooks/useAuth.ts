@@ -42,7 +42,8 @@ export function useAuth() {
       toast.success('Account created successfully!');
       return response;
     } catch (error) {
-      toast.error('Registration failed. Please try again.');
+      const msg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Registration failed';
+      toast.error(msg);
       throw error;
     } finally {
       setLoading(false);

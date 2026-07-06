@@ -146,6 +146,8 @@ export type AccountStatus = 'active' | 'frozen' | 'closed' | 'dormant';
 export type CardStatus = 'active' | 'frozen' | 'cancelled' | 'expired';
 export type TransactionType =
   | 'transfer'
+  | 'credit'
+  | 'debit'
   | 'deposit'
   | 'withdrawal'
   | 'payment'

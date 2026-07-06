@@ -141,7 +141,7 @@ export class AccountService {
     });
 
     await logAction(req, {
-      action: 'transfer',
+      action: 'deposit',
       resource: 'Account',
       resourceId: accountId,
       severity: 'low',

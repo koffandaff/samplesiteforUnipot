@@ -3,11 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   CreditCard, Plus, MoreVertical, Snowflake, Flame, RefreshCw,
   Lock, SlidersHorizontal, X, ChevronDown, ChevronUp,
-  CheckCircle, Clock,
+  CheckCircle, Clock, Loader2,
 } from 'lucide-react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import { cardService } from '@/services/card.service';
+import { accountService } from '@/services/account.service';
+import { useAuthStore } from '@/store/authStore';
 import type { Card } from '@/types';
 
 const containerVariants = {
@@ -63,7 +65,7 @@ function CreditCardVisual({ card, onAction }: { card: Card; onAction: (action: s
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="absolute right-0 top-8 w-44 bg-card border border-surface-border shadow-dropdown rounded-button py-1 z-10"
+                    className="absolute right-0 top-8 w-44 bg-surface-card border border-surface-border shadow-dropdown rounded-button py-1 z-10"
                   >
                     {[
                       { label: card.status === 'frozen' ? 'Unfreeze' : 'Freeze', icon: card.status === 'frozen' ? Flame : Snowflake, action: 'freeze' },
@@ -112,6 +114,12 @@ export default function CardsPage() {
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [selectedType, setSelectedType] = useState<'debit' | 'credit'>('debit');
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const selectedNetwork = 'Visa';
+  const [isVirtual, setIsVirtual] = useState(false);
+  const { user } = useAuthStore();
 
   useEffect(() => {
     const fetchCards = async () => {
@@ -126,6 +134,20 @@ export default function CardsPage() {
     };
     fetchCards();
   }, []);
+
+  const openApplyModal = async () => {
+    setShowApplyModal(true);
+    setSelectedType('debit');
+    setIsVirtual(false);
+    if (!selectedAccountId) {
+      try {
+        const res = await accountService.getAccounts();
+        if (res.data && res.data.length > 0) setSelectedAccountId(res.data[0].id);
+      } catch {
+        toast.error('Failed to load accounts');
+      }
+    }
+  };
 
   const handleCardAction = async (cardId: string, action: string) => {
     try {
@@ -161,7 +183,7 @@ export default function CardsPage() {
           <h1 className="text-2xl font-bold text-text">Cards</h1>
           <p className="text-sm text-text-secondary mt-0.5">Manage your debit and credit cards</p>
         </div>
-        <button onClick={() => setShowApplyModal(true)} className="btn-primary flex items-center gap-2">
+        <button onClick={openApplyModal} className="btn-primary flex items-center gap-2">
           <Plus className="w-4 h-4" /> Apply for New Card
         </button>
       </motion.div>
@@ -232,7 +254,7 @@ export default function CardsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
             onClick={() => setShowApplyModal(false)}
           >
             <motion.div
@@ -258,7 +280,8 @@ export default function CardsPage() {
                     ]).map((opt) => (
                       <button
                         key={opt.type}
-                        className="flex flex-col items-center gap-2 p-5 rounded-lg border border-surface-border hover:border-primary-200 hover:shadow-card-hover transition-all"
+                        onClick={() => setSelectedType(opt.type)}
+                        className={clsx('flex flex-col items-center gap-2 p-5 rounded-lg border transition-all', selectedType === opt.type ? 'border-primary-500 ring-2 ring-primary-200' : 'border-surface-border hover:border-primary-200 hover:shadow-card-hover')}
                       >
                         <div className={clsx('w-12 h-12 rounded-lg flex items-center justify-center', opt.color)}>
                           <opt.icon className="w-6 h-6 text-white" />
@@ -269,16 +292,42 @@ export default function CardsPage() {
                     ))}
                   </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-text mb-1.5">Linked Account</label>
-                  <select className="input-base">
-                    <option>Current Account (****7890) — $45,250.80</option>
-                    <option>Savings Account (****4321) — $25,000.00</option>
-                  </select>
-                </div>
+
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" checked={isVirtual} onChange={(e) => setIsVirtual(e.target.checked)} className="w-4 h-4 rounded border-surface-border text-primary-800 focus:ring-primary-500 cursor-pointer" />
+                  <span className="text-sm text-text">Virtual card (no physical delivery)</span>
+                </label>
                 <div className="flex gap-3 pt-2">
-                  <button onClick={() => setShowApplyModal(false)} className="btn-secondary flex-1">Cancel</button>
-                  <button className="btn-primary flex-1" onClick={() => { setShowApplyModal(false); toast.success('Application submitted!'); }}>Submit Application</button>
+                  <button onClick={() => setShowApplyModal(false)} disabled={submitting} className="btn-secondary flex-1">Cancel</button>
+                  <button
+                    disabled={submitting || !selectedAccountId}
+                    onClick={async () => {
+                      if (!selectedAccountId) return;
+                      setSubmitting(true);
+                      try {
+                        await cardService.createCard({
+                          accountId: selectedAccountId,
+                          cardholderName: user ? `${user.firstName} ${user.lastName}` : 'Cardholder',
+                          type: selectedType,
+                          network: selectedNetwork,
+                          isVirtual,
+                        });
+                        toast.success('Card created successfully');
+                        setShowApplyModal(false);
+                        const res = await cardService.getCards();
+                        if (res.data) setCards(res.data);
+                      } catch (err) {
+                        const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Failed to create card';
+                        toast.error(msg);
+                      } finally {
+                        setSubmitting(false);
+                      }
+                    }}
+                    className="btn-primary flex-1 flex items-center justify-center gap-2"
+                  >
+                    {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {submitting ? 'Submitting...' : 'Submit Application'}
+                  </button>
                 </div>
               </div>
             </motion.div>
