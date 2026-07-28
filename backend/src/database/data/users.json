@@ -1,233 +1,244 @@
 [
-  {
-    "id": "u-admin",
-    "email": "admin@novabank.com",
-    "phone": "+1-555-0100",
-    "password": "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
-    "firstName": "Raj",
-    "lastName": "Admin",
-    "kycStatus": "verified",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [
-      "role-admin"
-    ],
-    "createdAt": "2026-06-22T11:20:30.274Z",
-    "updatedAt": "2026-06-30T05:11:29.044Z",
-    "lockUntil": null,
-    "lastLoginAt": "2026-06-30T05:11:29.044Z"
-  },
-  {
-    "id": "u-emp",
-    "email": "employee@novabank.com",
-    "phone": "+1-555-0101",
-    "password": "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
-    "firstName": "Priya",
-    "lastName": "Sharma",
-    "kycStatus": "verified",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [
-      "role-employee"
-    ],
-    "createdAt": "2026-06-22T11:20:30.274Z",
-    "updatedAt": "2026-06-22T11:20:30.274Z"
-  },
-  {
-    "id": "u-cust1",
-    "email": "john.doe@email.com",
-    "phone": "+1-555-1001",
-    "password": "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
-    "firstName": "John",
-    "lastName": "Doe",
-    "address": "123 Main St, New York, NY",
-    "kycStatus": "verified",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [
-      "role-user"
-    ],
-    "createdAt": "2026-06-22T11:20:30.275Z",
-    "updatedAt": "2026-06-30T18:40:28.238Z",
-    "lockUntil": null,
-    "lastLoginAt": "2026-06-30T18:40:28.238Z"
-  },
-  {
-    "id": "u-cust2",
-    "email": "jane.smith@email.com",
-    "phone": "+1-555-1002",
-    "password": "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
-    "firstName": "Jane",
-    "lastName": "Smith",
-    "address": "456 Oak Ave, Los Angeles, CA",
-    "kycStatus": "verified",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [
-      "role-user"
-    ],
-    "createdAt": "2026-06-22T11:20:30.275Z",
-    "updatedAt": "2026-06-22T11:20:30.275Z"
-  },
-  {
-    "id": "u-cust3",
-    "email": "bob.wilson@email.com",
-    "phone": "+1-555-1003",
-    "password": "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
-    "firstName": "Bob",
-    "lastName": "Wilson",
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [
-      "role-user"
-    ],
-    "createdAt": "2026-06-22T11:20:30.275Z",
-    "updatedAt": "2026-06-22T11:20:30.275Z"
-  },
-  {
-    "email": "john@gmail.com",
-    "phone": "3123121231",
-    "password": "Test@123",
-    "firstName": "john",
-    "lastName": "Doe",
-    "address": {
-      "street": "",
-      "city": "",
-      "state": "",
-      "postalCode": "",
-      "country": ""
+    {
+        "id":  "u-admin",
+        "email":  "admin@novabank.com",
+        "phone":  "+1-555-0100",
+        "password":  "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
+        "firstName":  "Raj",
+        "lastName":  "Admin",
+        "kycStatus":  "verified",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  1,
+        "roles":  [
+                      "role-admin"
+                  ],
+        "createdAt":  "2026-06-22T11:20:30.274Z",
+        "updatedAt":  "2026-07-28T18:31:55.200Z",
+        "lastLoginAt":  "2026-06-30T05:11:29.044Z"
     },
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": true,
-    "failedLoginAttempts": 5,
-    "roles": [],
-    "id": "a6344d78-f011-4c69-9b70-761f3ae38d75",
-    "createdAt": "2026-06-22T11:27:07.871Z",
-    "updatedAt": "2026-06-30T17:49:46.472Z",
-    "lockUntil": "2026-06-30T18:49:46.472Z"
-  },
-  {
-    "email": "qwe@gmail.com",
-    "phone": "9874102635",
-    "password": "qweqwe123qwe@",
-    "firstName": "qwe",
-    "lastName": "qwe",
-    "address": {
-      "street": "",
-      "city": "",
-      "state": "",
-      "postalCode": "",
-      "country": ""
+    {
+        "id":  "u-emp",
+        "email":  "employee@novabank.com",
+        "phone":  "+1-555-0101",
+        "password":  "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
+        "firstName":  "Priya",
+        "lastName":  "Sharma",
+        "kycStatus":  "verified",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+                      "role-employee"
+                  ],
+        "createdAt":  "2026-06-22T11:20:30.274Z",
+        "updatedAt":  "2026-06-22T11:20:30.274Z"
     },
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": true,
-    "failedLoginAttempts": 5,
-    "roles": [],
-    "id": "95e0e97a-610c-43e7-8f91-0fc2d4f8ab95",
-    "createdAt": "2026-06-29T06:08:05.287Z",
-    "updatedAt": "2026-06-30T04:28:23.058Z",
-    "lockUntil": "2026-06-30T05:28:23.058Z"
-  },
-  {
-    "email": "q@gmail.com",
-    "phone": "9874563210",
-    "password": "qweqwe@123",
-    "firstName": "qwe",
-    "lastName": "qwe",
-    "address": {
-      "street": "",
-      "city": "",
-      "state": "",
-      "postalCode": "",
-      "country": ""
+    {
+        "id":  "u-cust1",
+        "email":  "john.doe@email.com",
+        "phone":  "+1-555-1001",
+        "password":  "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
+        "firstName":  "John",
+        "lastName":  "Doe",
+        "address":  "123 Main St, New York, NY",
+        "kycStatus":  "verified",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+                      "role-user"
+                  ],
+        "createdAt":  "2026-06-22T11:20:30.275Z",
+        "updatedAt":  "2026-06-30T18:40:28.238Z",
+        "lastLoginAt":  "2026-06-30T18:40:28.238Z"
     },
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 4,
-    "roles": [],
-    "id": "b5331ba1-6d7c-4725-a725-9a817aa6f996",
-    "createdAt": "2026-06-30T04:29:12.428Z",
-    "updatedAt": "2026-06-30T17:45:42.541Z"
-  },
-  {
-    "email": "e@gmail.com",
-    "phone": "7410852963",
-    "password": "$2a$12$r2l5IYolvZRFIjcXTfAczeC0k8BEXkOxmRPfhWXeC55bPSRQf5D5C",
-    "firstName": "ab",
-    "lastName": "cd",
-    "address": {
-      "street": "",
-      "city": "",
-      "state": "",
-      "postalCode": "",
-      "country": ""
+    {
+        "id":  "u-cust2",
+        "email":  "jane.smith@email.com",
+        "phone":  "+1-555-1002",
+        "password":  "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
+        "firstName":  "Jane",
+        "lastName":  "Smith",
+        "address":  "456 Oak Ave, Los Angeles, CA",
+        "kycStatus":  "verified",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+                      "role-user"
+                  ],
+        "createdAt":  "2026-06-22T11:20:30.275Z",
+        "updatedAt":  "2026-06-22T11:20:30.275Z"
     },
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [],
-    "id": "6d76cd10-c84c-461a-b67c-ee617a81b1a2",
-    "createdAt": "2026-06-30T18:22:27.926Z",
-    "updatedAt": "2026-06-30T18:22:40.932Z",
-    "lockUntil": null,
-    "lastLoginAt": "2026-06-30T18:22:40.932Z"
-  },
-  {
-    "email": "newuser@test.com",
-    "phone": "9876543211",
-    "password": "$2a$12$LFbBTZvJ1iyLamnSkyF7geiTW4tXwmH5BdKGSLfo8.gksP/uhC2fq",
-    "firstName": "New",
-    "lastName": "User",
-    "address": {
-      "street": "",
-      "city": "",
-      "state": "",
-      "postalCode": "",
-      "country": ""
+    {
+        "id":  "u-cust3",
+        "email":  "bob.wilson@email.com",
+        "phone":  "+1-555-1003",
+        "password":  "$2a$12$IVZ4rlpuk4gU/bFvx2fsEeS/qw4C.98htjpAhaTTSIf9aEIAEQi/e",
+        "firstName":  "Bob",
+        "lastName":  "Wilson",
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+                      "role-user"
+                  ],
+        "createdAt":  "2026-06-22T11:20:30.275Z",
+        "updatedAt":  "2026-06-22T11:20:30.275Z"
     },
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [],
-    "id": "2e89a065-da32-48bf-b14f-382d88fcf69f",
-    "createdAt": "2026-06-30T18:36:20.970Z",
-    "updatedAt": "2026-06-30T18:36:32.081Z",
-    "lockUntil": null,
-    "lastLoginAt": "2026-06-30T18:36:32.081Z"
-  },
-  {
-    "email": "xdx@gmail.com",
-    "phone": "9638520741",
-    "password": "$2a$12$ALW.3uBK0MlmvF7e92CVlOAFocry4YepGEymUPf9I46JNkxKXKwrS",
-    "firstName": "xdx",
-    "lastName": "xdx",
-    "address": {
-      "street": "",
-      "city": "",
-      "state": "",
-      "postalCode": "",
-      "country": ""
+    {
+        "email":  "john@gmail.com",
+        "phone":  "3123121231",
+        "password":  "$2a$12$RaG9k.WJHD./LIdPmufSzumOaW2/C/G/RWaoy5mRsMjuy2ro26.H2",
+        "firstName":  "john",
+        "lastName":  "Doe",
+        "address":  {
+                        "street":  "",
+                        "city":  "",
+                        "state":  "",
+                        "postalCode":  "",
+                        "country":  ""
+                    },
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  1,
+        "roles":  [
+
+                  ],
+        "id":  "a6344d78-f011-4c69-9b70-761f3ae38d75",
+        "createdAt":  "2026-06-22T11:27:07.871Z",
+        "updatedAt":  "2026-07-28T18:32:09.243Z",
+        "lockUntil":  null,
+        "lastLoginAt":  "2026-07-28T18:32:08.858Z"
     },
-    "kycStatus": "pending",
-    "isActive": true,
-    "isLocked": false,
-    "failedLoginAttempts": 0,
-    "roles": [],
-    "id": "46445b16-76fa-4ac7-9650-fda15e2af293",
-    "createdAt": "2026-07-01T03:23:02.213Z",
-    "updatedAt": "2026-07-01T03:38:08.794Z",
-    "lockUntil": null,
-    "lastLoginAt": "2026-07-01T03:38:08.794Z"
-  }
+    {
+        "email":  "qwe@gmail.com",
+        "phone":  "9874102635",
+        "password":  "$2a$12$NpCO4xYXgEBeXg0EJA5n7.Gw5EY6PKvgaffeWnnWaPS.AS6SvIIdq",
+        "firstName":  "qwe",
+        "lastName":  "qwe",
+        "address":  {
+                        "street":  "",
+                        "city":  "",
+                        "state":  "",
+                        "postalCode":  "",
+                        "country":  ""
+                    },
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+
+                  ],
+        "id":  "95e0e97a-610c-43e7-8f91-0fc2d4f8ab95",
+        "createdAt":  "2026-06-29T06:08:05.287Z",
+        "updatedAt":  "2026-07-28T18:31:54.502Z",
+        "lastLoginAt":  "2026-07-28T18:31:54.502Z",
+        "lockUntil":  null
+    },
+    {
+        "email":  "q@gmail.com",
+        "phone":  "9874563210",
+        "password":  "$2a$12$7J8BskDbabyCvplts1kEZ.LQCdu2ODVD/.towL13EcajZWGo2CUHy",
+        "firstName":  "qwe",
+        "lastName":  "qwe",
+        "address":  {
+                        "street":  "",
+                        "city":  "",
+                        "state":  "",
+                        "postalCode":  "",
+                        "country":  ""
+                    },
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+
+                  ],
+        "id":  "b5331ba1-6d7c-4725-a725-9a817aa6f996",
+        "createdAt":  "2026-06-30T04:29:12.428Z",
+        "updatedAt":  "2026-07-28T18:31:05.174Z",
+        "lastLoginAt":  "2026-07-28T18:31:05.174Z"
+    },
+    {
+        "email":  "e@gmail.com",
+        "phone":  "7410852963",
+        "password":  "$2a$12$r2l5IYolvZRFIjcXTfAczeC0k8BEXkOxmRPfhWXeC55bPSRQf5D5C",
+        "firstName":  "ab",
+        "lastName":  "cd",
+        "address":  {
+                        "street":  "",
+                        "city":  "",
+                        "state":  "",
+                        "postalCode":  "",
+                        "country":  ""
+                    },
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+
+                  ],
+        "id":  "6d76cd10-c84c-461a-b67c-ee617a81b1a2",
+        "createdAt":  "2026-06-30T18:22:27.926Z",
+        "updatedAt":  "2026-06-30T18:22:40.932Z",
+        "lastLoginAt":  "2026-06-30T18:22:40.932Z"
+    },
+    {
+        "email":  "newuser@test.com",
+        "phone":  "9876543211",
+        "password":  "$2a$12$LFbBTZvJ1iyLamnSkyF7geiTW4tXwmH5BdKGSLfo8.gksP/uhC2fq",
+        "firstName":  "New",
+        "lastName":  "User",
+        "address":  {
+                        "street":  "",
+                        "city":  "",
+                        "state":  "",
+                        "postalCode":  "",
+                        "country":  ""
+                    },
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+
+                  ],
+        "id":  "2e89a065-da32-48bf-b14f-382d88fcf69f",
+        "createdAt":  "2026-06-30T18:36:20.970Z",
+        "updatedAt":  "2026-06-30T18:36:32.081Z",
+        "lastLoginAt":  "2026-06-30T18:36:32.081Z"
+    },
+    {
+        "email":  "xdx@gmail.com",
+        "phone":  "9638520741",
+        "password":  "$2a$12$ALW.3uBK0MlmvF7e92CVlOAFocry4YepGEymUPf9I46JNkxKXKwrS",
+        "firstName":  "xdx",
+        "lastName":  "xdx",
+        "address":  {
+                        "street":  "",
+                        "city":  "",
+                        "state":  "",
+                        "postalCode":  "",
+                        "country":  ""
+                    },
+        "kycStatus":  "pending",
+        "isActive":  true,
+        "isLocked":  false,
+        "failedLoginAttempts":  0,
+        "roles":  [
+
+                  ],
+        "id":  "46445b16-76fa-4ac7-9650-fda15e2af293",
+        "createdAt":  "2026-07-01T03:23:02.213Z",
+        "updatedAt":  "2026-07-28T18:43:16.072Z",
+        "lastLoginAt":  "2026-07-28T18:43:16.072Z",
+        "lockUntil":  null
+    }
 ]
