@@ -377,5 +377,20 @@
     "id": "e024892e-e6f4-479b-8ac6-a6c952da9a9f",
     "createdAt": "2026-07-06T15:43:44.832Z",
     "updatedAt": "2026-07-06T15:43:44.832Z"
+  },
+  {
+    "actorId": "system",
+    "actorType": "system",
+    "action": "login",
+    "resource": "User",
+    "resourceId": "7303d857-1194-41f4-8fd7-4ebca6abb260",
+    "details": {},
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+    "severity": "low",
+    "timestamp": "2026-07-06T15:45:20.624Z",
+    "id": "beb8d6b0-28c3-4d92-b01b-863ba8a2e82a",
+    "createdAt": "2026-07-06T15:45:20.624Z",
+    "updatedAt": "2026-07-06T15:45:20.624Z"
   }
 ]
