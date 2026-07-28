@@ -51,7 +51,7 @@ const verifyEmailSchema = z.object({
 router.post('/register', authLimiter, validate(registerSchema), AuthController.register);
 router.post('/login', authLimiter, validate(loginSchema), AuthController.login);
 router.post('/logout', authenticate, AuthController.logout);
-router.post('/refresh', AuthController.refreshToken);
+router.post('/refresh', authLimiter, AuthController.refreshToken);
 router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), AuthController.forgotPassword);
 router.post('/reset-password', authLimiter, validate(resetPasswordSchema), AuthController.resetPassword);
 router.post('/verify-email', authLimiter, validate(verifyEmailSchema), AuthController.verifyEmail);

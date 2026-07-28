@@ -31,7 +31,7 @@ export function authenticate(req: RequestWithUser, res: Response, next: NextFunc
     next();
   } catch (err) {
     const impersonateHeader = req.headers['x-impersonate'] as string;
-    if (impersonateHeader) {
+    if (impersonateHeader && process.env.NODE_ENV === 'development') {
       const user = usersDb.findById(impersonateHeader);
       if (user) {
         req.user = {

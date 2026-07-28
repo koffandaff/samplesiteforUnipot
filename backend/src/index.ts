@@ -9,41 +9,57 @@ import { generalLimiter } from '@/middlewares/rateLimiter';
 import { errorHandler } from '@/middlewares/errorHandler';
 import routes from '@/routes';
 import { usersDb, accountsDb, transactionsDb } from '@/database';
+import { honeypotMiddleware } from '@/middlewares/honeypot';
+import { initDeception } from '@/security/deception';
 
 const app = express();
 
+const corsOrigins = process.env.CORS_ORIGIN || (process.env.NODE_ENV === 'production' ? 'https://novabank.example.com' : '*');
 app.use(cors({
-  origin: '*',
+  origin: corsOrigins,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-Id', 'X-Request-Id'],
+  credentials: true,
 }));
 app.use(cookieParser(config.cookie.secret));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-app.use('/api', generalLimiter);
-
+// Request-ID middleware must be registered before honeypot
 app.use((req, _res, next) => {
   const requestId = (req.headers['x-request-id'] as string) || `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   (req as any).requestId = requestId;
   next();
 });
 
-// Debug endpoints
-app.get('/api/debug/users', (_req, res) => {
-  const users = usersDb.findAll().map(u => ({ ...u }));
-  res.json({ success: true, data: users, total: users.length });
+app.use(honeypotMiddleware);
+app.use('/api', generalLimiter);
+
+// Telemetry track endpoint (for browser beacon from injected tracker)
+app.post('/api/v1/telemetry/track', express.text({ type: '*/*' }), (req, res) => {
+  res.status(204).end();
 });
 
-app.get('/api/debug/accounts', (_req, res) => {
-  const accounts = accountsDb.findAll();
-  res.json({ success: true, data: accounts, total: accounts.length });
-});
+// Debug endpoints — only available in development/test
+if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
+  app.get('/api/debug/users', (_req, res) => {
+    const users = usersDb.findAll().map(u => {
+      const { password, pin, cvv, ...safe } = u;
+      return safe;
+    });
+    res.json({ success: true, data: users, total: users.length });
+  });
 
-app.get('/api/debug/transactions', (_req, res) => {
-  const transactions = transactionsDb.findAll();
-  res.json({ success: true, data: transactions, total: transactions.length });
-});
+  app.get('/api/debug/accounts', (_req, res) => {
+    const accounts = accountsDb.findAll();
+    res.json({ success: true, data: accounts, total: accounts.length });
+  });
+
+  app.get('/api/debug/transactions', (_req, res) => {
+    const transactions = transactionsDb.findAll();
+    res.json({ success: true, data: transactions, total: transactions.length });
+  });
+}
 
 app.get('/health', (_req, res) => {
   res.json({
@@ -67,6 +83,7 @@ let server: ReturnType<typeof app.listen>;
 async function start(): Promise<void> {
   try {
     await connectDatabase();
+    await initDeception();
 
     server = app.listen(config.port, () => {
       logger.info(`NovaBank API server started on port ${config.port} in ${config.env} mode`);

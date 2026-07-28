@@ -12,10 +12,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': {
-        target: 'http://localhost:4000',
-        changeOrigin: true,
-      },
+      '/api': { target: 'http://localhost:4000', changeOrigin: true },
+      '^/(\\.env|\\.git|\\.aws|\\.svn|\\.hg|\\.htaccess|\\.htpasswd|\\.DS_Store|\\.npmrc|\\.yarnrc|\\.dockerignore|\\.well-known|admin|administrator|wp-admin|wp-content|wp-includes|wp-json|wp-login|wordpress|joomla|drupal|magento|cpanel|panel|config|configuration|settings|backup|db|dump|credentials|dashboard|monitoring|grafana|kibana|jenkins|phpmyadmin|phpinfo|debug|actuator|server-status|robots|sitemap|security|crossdomain|swagger|graphql|sql|mysql|database|mongo|redis|elasticsearch|test|tests|dev|tmp|staging|Dockerfile|docker-compose|error|access|etc)(\\/|\\.|$)': { target: 'http://localhost:4000', changeOrigin: true },
     },
   },
 });
