@@ -264,11 +264,6 @@ function serve404(req: Request, res: Response): void {
   res.status(404).contentType('text/html').send(html);
 }
 
-function serve503(req: Request, res: Response): void {
-  const html = `<!DOCTYPE html><html><head><title>System Maintenance</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#1a1a2e;color:#eee;display:flex;align-items:center;justify-content:center;min-height:100vh}.card{background:#16213e;padding:40px;border-radius:8px;text-align:center;max-width:500px}.card h1{font-size:24px;margin-bottom:8px}.card p{color:#8899aa;font-size:14px}.card code{background:#0f3460;padding:2px 8px;border-radius:4px;font-size:12px}</style></head><body><div class="card"><h1>System Under Maintenance</h1><p>The requested resource is temporarily unavailable. Please check back later.</p><code>${req.method} ${req.path}</code></div></body></html>`;
-  res.status(503).contentType('text/html').send(html);
-}
-
 function injectTracker(html: string): string {
   const tracker = `<script>(function(){const t0=performance.now();document.addEventListener('mousemove',function(e){const elapsed=performance.now()-t0;if(elapsed>5000||!navigator.sendBeacon)return;const data={type:'behavioral',x:e.clientX,y:e.clientY,t:Math.round(elapsed)};navigator.sendBeacon('/api/v1/telemetry/track',JSON.stringify(data))});const nav=performance.getEntriesByType('navigation')[0];if(nav&&navigator.sendBeacon){const data={type:'navigation',loadTime:Math.round(nav.loadEventEnd-nav.startTime),domReady:Math.round(nav.domComplete-nav.startTime)};navigator.sendBeacon('/api/v1/telemetry/track',JSON.stringify(data))}})();</script>`;
   if (html.includes('</body>')) {
@@ -321,7 +316,7 @@ async function fetchBaitConfigs(): Promise<number> {
         if (attempt < 5) await new Promise(r => setTimeout(r, 2000));
         continue;
       }
-      const data = await res.json();
+      const data = await res.json() as any;
       const templates = data?.data?.templates ?? data?.templates ?? [];
       console.log(`[DECEPTION] Fetched ${templates.length} bait configs from backend`);
       return templates.length;
@@ -338,6 +333,10 @@ async function fetchBaitConfigs(): Promise<number> {
 }
 
 export async function initDeception(): Promise<void> {
+  if (!defaultConfig.enabled) {
+    console.log(`[DECEPTION] Disabled (ENABLE_DECEPTION_BACKEND !== true) — skipping backend calls, using local templates`);
+    return;
+  }
   console.log(`[DECEPTION] Initializing deception layer...`);
   console.log(`[DECEPTION] Mode: backend-driven decisions`);
   console.log(`[DECEPTION] Evaluate endpoint: ${defaultConfig.apiUrl}${defaultConfig.apiPrefix}/deception/evaluate`);

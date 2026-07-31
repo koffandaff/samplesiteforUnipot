@@ -17,6 +17,7 @@ export const config = {
   },
   cookie: {
     secret: process.env.COOKIE_SECRET || 'fallback-cookie-secret',
+    secure: process.env.COOKIE_SECURE === 'true',
   },
   cors: {
     origin: process.env.CORS_ORIGIN || 'http://localhost:5173',

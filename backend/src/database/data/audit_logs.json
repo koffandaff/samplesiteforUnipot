@@ -392,5 +392,41 @@
     "id": "beb8d6b0-28c3-4d92-b01b-863ba8a2e82a",
     "createdAt": "2026-07-06T15:45:20.624Z",
     "updatedAt": "2026-07-06T15:45:20.624Z"
+  },
+  {
+    "actorId": "system",
+    "actorType": "system",
+    "action": "registration",
+    "resource": "User",
+    "resourceId": "7ff3cf01-ae56-4e63-ae2a-8e419ee7285c",
+    "details": {
+      "type": "account_created_on_register",
+      "accountNumber": "NBMS94M7KQM02F1750"
+    },
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "severity": "low",
+    "timestamp": "2026-07-31T15:57:45.819Z",
+    "id": "5d6b32ea-57cf-4bcb-b5be-54ce5a802f28",
+    "createdAt": "2026-07-31T15:57:45.819Z",
+    "updatedAt": "2026-07-31T15:57:45.819Z"
+  },
+  {
+    "actorId": "7ff3cf01-ae56-4e63-ae2a-8e419ee7285c",
+    "actorType": "user",
+    "action": "deposit",
+    "resource": "Account",
+    "resourceId": "aa1cb779-5d59-4af8-a1f2-fbc22b8347ce",
+    "details": {
+      "type": "deposit",
+      "amount": 123
+    },
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "severity": "low",
+    "timestamp": "2026-07-31T16:01:07.729Z",
+    "id": "fa4a3185-2685-4c2c-9f1e-68e5c3bc027d",
+    "createdAt": "2026-07-31T16:01:07.729Z",
+    "updatedAt": "2026-07-31T16:01:07.729Z"
   }
 ]

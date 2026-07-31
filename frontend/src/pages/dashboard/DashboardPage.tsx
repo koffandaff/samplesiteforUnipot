@@ -138,7 +138,7 @@ export default function DashboardPage() {
       if (aRes.status === 'fulfilled' && aRes.value.data) setAccounts(aRes.value.data); else hasError = true;
       if (tRes.status === 'fulfilled' && tRes.value.data) setTransactions(tRes.value.data); else hasError = true;
       if (cRes.status === 'fulfilled' && cRes.value.data) setCards(cRes.value.data); else hasError = true;
-      if (nRes.status === 'fulfilled' && nRes.value.data) setNotifications(nRes.value.data); else hasError = true;
+      if (nRes.status === 'fulfilled' && nRes.value.data?.notifications) setNotifications(nRes.value.data.notifications); else hasError = true;
       if (hasError) toast.error('Some dashboard data failed to load');
       setLoading(false);
     };

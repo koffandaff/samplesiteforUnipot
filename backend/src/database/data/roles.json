@@ -42,5 +42,49 @@
     "isSystem": true,
     "createdAt": "2026-06-22T11:20:30.274Z",
     "updatedAt": "2026-06-22T11:20:30.274Z"
+  },
+  {
+    "id": "role-admin",
+    "name": "admin",
+    "description": "System administrator",
+    "permissions": [
+      "*"
+    ],
+    "isSystem": true,
+    "createdAt": "2026-07-31T15:50:18.665Z",
+    "updatedAt": "2026-07-31T15:50:18.665Z"
+  },
+  {
+    "id": "role-employee",
+    "name": "employee",
+    "description": "Bank employee",
+    "permissions": [
+      "customers:read",
+      "customers:write",
+      "transactions:read",
+      "transactions:review",
+      "cards:manage",
+      "kyc:review"
+    ],
+    "isSystem": true,
+    "createdAt": "2026-07-31T15:50:18.665Z",
+    "updatedAt": "2026-07-31T15:50:18.665Z"
+  },
+  {
+    "id": "role-user",
+    "name": "user",
+    "description": "Bank customer",
+    "permissions": [
+      "accounts:read",
+      "accounts:write",
+      "transactions:create",
+      "transactions:read",
+      "cards:read",
+      "cards:manage",
+      "beneficiaries:manage"
+    ],
+    "isSystem": true,
+    "createdAt": "2026-07-31T15:50:18.666Z",
+    "updatedAt": "2026-07-31T15:50:18.666Z"
   }
 ]

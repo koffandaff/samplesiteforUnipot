@@ -49,7 +49,7 @@ export default function NotificationsPage() {
     const fetchNotifications = async () => {
       try {
         const res = await notificationService.getNotifications();
-        if (res.data) setNotifications(res.data);
+        if (res.data?.notifications) setNotifications(res.data.notifications);
       } catch {
         toast.error('Failed to load notifications');
       } finally {

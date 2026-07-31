@@ -19,7 +19,7 @@ export const defaultConfig: SecurityConfig = {
   honeypotId: 'samplesite',
   honeypotType: 'web_application',
   apiPrefix: '/api/v1',
-  enabled: true,
+  enabled: process.env.ENABLE_DECEPTION_BACKEND !== 'false',
   maxBodyLength: 4096,
   batchSize: 10,
   batchIntervalMs: 2000,

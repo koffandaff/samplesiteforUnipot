@@ -130,5 +130,17 @@
     "id": "740a00af-b3a6-4241-a8d6-8783e84ebde2",
     "createdAt": "2026-07-06T15:45:20.623Z",
     "updatedAt": "2026-07-06T15:45:20.623Z"
+  },
+  {
+    "userId": "7ff3cf01-ae56-4e63-ae2a-8e419ee7285c",
+    "token": "ea31f771b5357a98dc9862f26ce59be834121b85c0b15799678e41ca12dea03c",
+    "refreshToken": "fb3c122e3e6c310513328a162f1673a68147881ad44213cd5e914e39501afc32",
+    "ipAddress": "::1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "isValid": true,
+    "expiresAt": "2026-08-30T15:57:45.822Z",
+    "id": "d6578eca-cdd7-4d12-85df-81fbf7e56e9f",
+    "createdAt": "2026-07-31T15:57:45.822Z",
+    "updatedAt": "2026-07-31T15:57:45.822Z"
   }
 ]

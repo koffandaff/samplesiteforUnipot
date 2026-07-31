@@ -78,6 +78,8 @@ const log = (message: string, data?: unknown) => {
 };
 
 export async function getDecision(ip: string, path?: string, userAgent?: string, method?: string): Promise<DecisionResult> {
+  if (!defaultConfig.enabled) return fallbackDecision();
+
   const cached = decisionCache.get(ip);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
     return cached.decision;
@@ -125,6 +127,7 @@ export async function getDecision(ip: string, path?: string, userAgent?: string,
 }
 
 export async function updateScore(ip: string, delta: number, reason: string): Promise<void> {
+  if (!defaultConfig.enabled) return;
   try {
     const url = `${defaultConfig.apiUrl}${defaultConfig.apiPrefix}/deception/profile/${encodeURIComponent(ip)}/score`;
     await fetch(url, {

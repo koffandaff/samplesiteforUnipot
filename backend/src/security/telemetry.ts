@@ -69,7 +69,7 @@ export const buildEventFromRequest = (req: Request, config: SecurityConfig, body
 
 export const createTelemetryPayload = (
   event: TelemetryEvent,
-  config: SecurityConfig,
+  _config: SecurityConfig,
 ): Record<string, unknown> => ({
   honeypot_id: event.honeypot_id,
   honeypot_type: event.honeypot_type,

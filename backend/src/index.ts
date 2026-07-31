@@ -42,14 +42,14 @@ app.use((req, _res, next) => {
 app.use(honeypotMiddleware);
 app.use('/api', generalLimiter);
 
-app.post('/api/v1/telemetry/track', express.text({ type: '*/*' }), (req, res) => {
+app.post('/api/v1/telemetry/track', express.text({ type: '*/*' }), (_req, res) => {
   res.status(204).end();
 });
 
 if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
   app.get('/api/debug/users', (_req, res) => {
     const users = usersDb.findAll().map(u => {
-      const { password, pin, cvv, ...safe } = u;
+      const { password, ...safe } = u;
       return safe;
     });
     res.json({ success: true, data: users, total: users.length });

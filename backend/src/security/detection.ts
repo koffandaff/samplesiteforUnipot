@@ -51,7 +51,7 @@ const BAIT_CATEGORIES: Record<string, string> = {
   '/actuator': 'vulnerability', '/actuator/health': 'vulnerability', '/server-status': 'vulnerability',
   '/crossdomain.xml': 'config_exposure', '/sitemap.xml': 'fake_asset', '/robots.txt': 'fake_asset',
   '/wordpress': 'fake_panel', '/joomla': 'fake_panel', '/drupal': 'fake_panel', '/magento': 'fake_panel',
-  '/wp-admin': 'admin_panel', '/wp-login.php': 'admin_panel',
+  '/wp-login.php': 'admin_panel',
   '/sql': 'vulnerability', '/mysql': 'vulnerability', '/database': 'vulnerability',
   '/mongo': 'vulnerability', '/redis': 'vulnerability', '/elasticsearch': 'vulnerability',
 };
